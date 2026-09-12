@@ -67,14 +67,14 @@ export default function BlogSection({ posts }: BlogSectionProps) {
                 <button
                   onClick={() => scroll('left')}
                   aria-label="Previous article"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-all duration-200 hover:bg-white/20 hover:scale-110 active:scale-95 cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-all duration-200 hover:bg-white/20 hover:scale-110 active:scale-95 cursor-pointer"
                 >
                   <FiChevronLeft className="h-5 w-5" />
                 </button>
                 <button
                   onClick={() => scroll('right')}
                   aria-label="Next article"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-all duration-200 hover:bg-white/20 hover:scale-110 active:scale-95 cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition-all duration-200 hover:bg-white/20 hover:scale-110 active:scale-95 cursor-pointer"
                 >
                   <FiChevronRight className="h-5 w-5" />
                 </button>

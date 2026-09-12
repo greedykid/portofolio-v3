@@ -1,6 +1,6 @@
 ---
 title: 'Optimasi Query MySQL untuk Performa'
-description: 'Teknik mengoptimalkan query MySQL agar aplikasi lebih cepat — penggunaan index, EXPLAIN, dan strategi caching.'
+description: 'Teknik mengoptimalkan query MySQL agar aplikasi lebih cepat: penggunaan index, EXPLAIN, dan strategi caching.'
 date: '2025-11-20'
 tags: ['MySQL', 'Database', 'Optimasi', 'SQL']
 ---
@@ -25,7 +25,7 @@ CREATE INDEX idx_products_category ON products (category_id);
 EXPLAIN SELECT * FROM products WHERE category_id = 5;
 ```
 
-Perhatikan kolom `type` — idealnya `ALL` berubah menjadi `ref` atau `range` setelah indexing.
+Perhatikan kolom `type`. Idealnya `ALL` berubah menjadi `ref` atau `range` setelah indexing.
 
 ## Hindari SELECT *
 

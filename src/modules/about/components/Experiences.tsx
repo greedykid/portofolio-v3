@@ -53,7 +53,7 @@ export default function Experiences() {
                         {exp.role}
                       </h4>
                       <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 shrink-0">
-                        {formatDate(exp.startDate, locale, t('exp_present'))} — {formatDate(exp.endDate, locale, t('exp_present'))}
+                        {formatDate(exp.startDate, locale, t('exp_present'))} to {formatDate(exp.endDate, locale, t('exp_present'))}
                       </span>
                     </div>
 

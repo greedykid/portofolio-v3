@@ -217,6 +217,7 @@ export default function SetupPage() {
             { key: 'software', label: 'Software & Dev Tools' },
           ].map(({ key, label }) => (
             <button
+              type="button"
               key={key}
               onClick={() => setFilter(key as typeof filter)}
               className={cn(

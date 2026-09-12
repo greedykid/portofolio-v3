@@ -78,11 +78,12 @@ export default function ContactForm() {
           {/* Row 1: Name & Email */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
+              <label htmlFor="contact-name" className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
                 {t('contact_name')}
               </label>
               <input
                 type="text"
+                id="contact-name"
                 name="name"
                 placeholder={t('contact_name_ph')}
                 required
@@ -91,11 +92,12 @@ export default function ContactForm() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
+              <label htmlFor="contact-email" className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
                 {t('contact_email')}
               </label>
               <input
                 type="email"
+                id="contact-email"
                 name="email"
                 placeholder={t('contact_email_ph')}
                 required
@@ -106,10 +108,11 @@ export default function ContactForm() {
 
           {/* Row 2: Message */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
+            <label htmlFor="contact-message" className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
               {t('contact_msg')}
             </label>
             <textarea
+              id="contact-message"
               name="message"
               placeholder={t('contact_msg_ph')}
               rows={5}

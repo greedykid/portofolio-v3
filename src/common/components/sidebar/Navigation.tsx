@@ -175,7 +175,10 @@ export default function Navigation() {
         {/* More Dropdown */}
         <div ref={moreRef} className="relative">
           <button
+            type="button"
             onClick={() => setMoreOpen((v) => !v)}
+            aria-expanded={moreOpen}
+            aria-haspopup="menu"
             className={cn(
               'group relative flex items-center gap-1 px-3 py-1.5 text-sm md:text-base font-medium transition-colors duration-200 cursor-pointer',
               moreOpen || pathname === '/stats'
@@ -204,7 +207,7 @@ export default function Navigation() {
 
           {/* Dropdown Menu Modal */}
           {moreOpen && (
-            <div className="absolute right-0 top-full mt-2 w-64 rounded-2xl border-2 border-neutral-300 dark:border-white/15 bg-white dark:bg-[#121622] p-2 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div role="menu" className="absolute right-0 top-full mt-2 w-64 rounded-2xl border-2 border-neutral-300 dark:border-white/15 bg-white dark:bg-[#121622] p-2 shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-200">
               <div className="p-1 space-y-1">
                 {MORE_NAVIGATION.map((item) => {
                   const Icon = item.icon;
@@ -213,6 +216,7 @@ export default function Navigation() {
                     <Link
                       key={item.href}
                       href={item.href}
+                      role="menuitem"
                       onClick={() => setMoreOpen(false)}
                       className={cn(
                         'flex items-center gap-3 rounded-xl p-2.5 transition-all text-xs md:text-sm font-medium',
@@ -241,8 +245,10 @@ export default function Navigation() {
 
       {/* Mobile Hamburger Toggle Button */}
       <button
+        type="button"
         className="lg:hidden flex flex-col justify-center items-center gap-1.5 p-2 ms-auto rounded-xl hover:bg-neutral-200/50 dark:hover:bg-white/10 transition-colors"
         aria-label="Toggle Navigation Menu"
+        aria-expanded={isOpen}
         onClick={handleOpen}
       >
         <span className="w-5 h-0.5 bg-neutral-900 dark:bg-white rounded-full transition-all duration-300" />
@@ -293,8 +299,9 @@ export default function Navigation() {
                   {t('nav_menu_title')}
                 </span>
                 <button
+                  type="button"
                   onClick={handleClose}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-neutral-300 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-neutral-300 hover:scale-105 active:scale-95 transition-all cursor-pointer"
                   aria-label="Close menu"
                 >
                   <FiX className="h-4 w-4" />
@@ -376,7 +383,7 @@ export default function Navigation() {
                       target="_blank"
                       rel="noreferrer"
                       aria-label={label}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-neutral-300 hover:text-primary transition-colors cursor-pointer"
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-700 dark:text-neutral-300 hover:text-primary transition-colors cursor-pointer"
                     >
                       <Icon className="h-3.5 w-3.5" />
                     </a>

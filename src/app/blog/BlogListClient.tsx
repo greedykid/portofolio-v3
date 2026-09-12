@@ -52,9 +52,10 @@ export default function BlogListClient({ posts }: BlogListClientProps) {
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="absolute right-3 p-1 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition-colors cursor-pointer"
+                className="absolute right-3 flex h-11 w-11 items-center justify-center text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition-colors cursor-pointer"
               >
                 <FiX className="h-4 w-4" />
               </button>
@@ -76,6 +77,7 @@ export default function BlogListClient({ posts }: BlogListClientProps) {
             </p>
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
                 className="mt-4 rounded-xl bg-primary/10 px-4 py-2 text-xs font-bold text-primary dark:text-indigo-400 hover:bg-primary/20 transition-colors cursor-pointer"
               >

@@ -6,7 +6,7 @@ import Services from '@/modules/home/components/Services';
 import Projects from '@/modules/projects/components/Projects';
 import BlogSection from '@/modules/blog/components/BlogSection';
 import Statistics from '@/modules/stats/components/Statistics';
-import GitHubStats from '@/modules/stats/components/GitHubStats';
+
 import AboutSection from '@/modules/about/components/AboutSection';
 import Experiences from '@/modules/about/components/Experiences';
 import Education from '@/modules/about/components/Education';
@@ -23,7 +23,7 @@ const HomePage = async () => {
       <Projects limit={6} />
       <BlogSection posts={posts} />
       <Statistics />
-      <GitHubStats />
+
       <Experiences />
       <Education />
       <Services />

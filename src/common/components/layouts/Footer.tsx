@@ -42,7 +42,7 @@ export default function Footer() {
                 {PROFILE.name}
               </h5>
               <p className="leading-relaxed text-sm md:text-base text-neutral-600 dark:text-neutral-400 max-w-sm">
-                {PROFILE.quote} — {PROFILE.quoteAuthor}
+                {PROFILE.quote} ({PROFILE.quoteAuthor})
               </p>
               <div className="pt-2">
                 <SocialMedia />

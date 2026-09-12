@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: ProjectDetailPageProps): Prom
   const project = getProjectBySlug(slug);
   if (!project) return {};
   return {
-    title: `${project.title} — Portfolio Case Study`,
+    title: `${project.title}: Portfolio Case Study`,
     description: project.description,
   };
 }

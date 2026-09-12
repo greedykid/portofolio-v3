@@ -20,7 +20,7 @@ export default function Profile() {
           {/* Bottom text slides in from below on hover */}
           <span className="absolute inset-0 flex items-center text-primary dark:text-indigo-400 translate-y-full transition-transform duration-300 ease-out group-hover:translate-y-0">
             <span>rizkiarbi</span>
-            <span className="text-emerald-400 animate-pulse">.</span>
+            <span className="text-emerald-400">.</span>
           </span>
         </div>
       </Link>
