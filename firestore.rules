@@ -1,0 +1,153 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validGuestbookCreate() {
+      return request.resource.data.keys().hasOnly([
+          'name',
+          'email',
+          'avatarUrl',
+          'message',
+          'avatarBg',
+          'likes',
+          'userId',
+          'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 320
+        && request.resource.data.avatarUrl is string
+        && request.resource.data.avatarUrl.size() <= 1000
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 1
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.avatarBg is string
+        && request.resource.data.avatarBg in [
+          'bg-emerald-500',
+          'bg-indigo-500',
+          'bg-purple-500',
+          'bg-pink-500',
+          'bg-amber-500',
+          'bg-cyan-500',
+          'bg-rose-500'
+        ]
+        && request.resource.data.likes == 0
+        && (
+          request.resource.data.userId == null
+          || (
+            signedIn()
+            && request.resource.data.userId == request.auth.uid
+          )
+        )
+        && request.resource.data.createdAt == request.time;
+    }
+
+    function validLikeUpdate() {
+      return request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['likes'])
+        && resource.data.likes is int
+        && request.resource.data.likes is int
+        && request.resource.data.likes >= 0
+        && (
+          request.resource.data.likes == resource.data.likes + 1
+          || request.resource.data.likes == resource.data.likes - 1
+        );
+    }
+
+    function ownsGuestbookMessage() {
+      return signedIn()
+        && resource.data.userId is string
+        && resource.data.userId == request.auth.uid;
+    }
+
+    match /guestbook/{messageId} {
+      allow read: if true;
+      allow create: if validGuestbookCreate();
+      allow update: if validLikeUpdate();
+      allow delete: if ownsGuestbookMessage();
+    }
+
+    function validStatsDocument() {
+      return request.resource.data.keys().hasOnly([
+          'date',
+          'pageviews',
+          'visitors',
+          'sessions',
+          'pages',
+          'browsers',
+          'devices',
+          'operatingSystems',
+          'updatedAt'
+        ])
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.pageviews is int
+        && request.resource.data.visitors is int
+        && request.resource.data.sessions is int
+        && request.resource.data.pageviews >= 0
+        && request.resource.data.visitors >= 0
+        && request.resource.data.sessions >= 0
+        && request.resource.data.pageviews <= 100000
+        && request.resource.data.visitors <= 100000
+        && request.resource.data.sessions <= 100000
+        && request.resource.data.pages is map
+        && request.resource.data.browsers is map
+        && request.resource.data.devices is map
+        && request.resource.data.operatingSystems is map
+        && request.resource.data.pages.size() <= 100
+        && request.resource.data.browsers.size() <= 30
+        && request.resource.data.devices.size() <= 20
+        && request.resource.data.operatingSystems.size() <= 30
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Spark/free plan: the browser writes one daily increment directly.
+    match /site_stats/{statId} {
+      allow read: if true;
+
+      allow create: if validStatsDocument()
+        && request.resource.data.date == statId
+        && request.resource.data.pageviews == 1
+        && request.resource.data.visitors >= 0
+        && request.resource.data.visitors <= 1
+        && request.resource.data.sessions >= 0
+        && request.resource.data.sessions <= 1;
+
+      allow update: if validStatsDocument()
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.date == statId
+        && request.resource.data.pageviews == resource.data.pageviews + 1
+        && request.resource.data.visitors >= resource.data.visitors
+        && request.resource.data.visitors <= resource.data.visitors + 1
+        && request.resource.data.sessions >= resource.data.sessions
+        && request.resource.data.sessions <= resource.data.sessions + 1;
+
+      allow delete: if false;
+    }
+
+    // Legacy server-side analytics collections are not used by Spark mode.
+    match /site_events/{eventId} {
+      allow read, write: if false;
+    }
+
+    match /site_event_locks/{lockId} {
+      allow read, write: if false;
+    }
+
+    match /site_sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /site_visitors/{visitorId} {
+      allow read, write: if false;
+    }
+  }
+}

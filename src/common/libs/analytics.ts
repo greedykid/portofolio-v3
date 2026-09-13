@@ -1,4 +1,12 @@
-import { addDoc, collection, onSnapshot, serverTimestamp, type Unsubscribe } from 'firebase/firestore';
+import {
+  collection,
+  doc,
+  FieldPath,
+  onSnapshot,
+  runTransaction,
+  serverTimestamp,
+  type Unsubscribe,
+} from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/common/libs/firebase';
 
 export interface GitHubStats {
@@ -29,6 +37,12 @@ export interface SiteDailyStats {
   devices: Record<string, number>;
   operatingSystems: Record<string, number>;
 }
+
+const SESSION_KEY = 'site_analytics_session_v1';
+const VISITOR_KEY = 'site_analytics_visitor_v1';
+const LAST_VIEW_KEY = 'site_analytics_last_view_v1';
+const VISITOR_DAY_KEY = 'site_analytics_visitor_day_v1';
+const SESSION_DAY_KEY = 'site_analytics_session_day_v1';
 
 export function detectClientEnvironment(): ClientEnvironment {
   if (typeof window === 'undefined') {
@@ -63,11 +77,7 @@ export function detectClientEnvironment(): ClientEnvironment {
   };
 }
 
-const SESSION_KEY = 'site_analytics_session_v1';
-const VISITOR_KEY = 'site_analytics_visitor_v1';
-const LAST_VIEW_KEY = 'site_analytics_last_view_v1';
-
-function createId(): string {
+function createAnonymousId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
@@ -75,10 +85,18 @@ function createId(): string {
 function getStorageId(storage: Storage, key: string): string {
   let value = storage.getItem(key);
   if (!value) {
-    value = createId();
+    value = createAnonymousId();
     storage.setItem(key, value);
   }
   return value;
+}
+
+function getDayKey(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function isFirstVisitToday(storage: Storage, key: string, day: string): boolean {
+  return storage.getItem(key) !== day;
 }
 
 export async function trackPageView(pathname: string): Promise<void> {
@@ -93,21 +111,60 @@ export async function trackPageView(pathname: string): Promise<void> {
       if (lastPath === path && now - Number(lastTime) < 2000) return;
     }
     sessionStorage.setItem(LAST_VIEW_KEY, `${path}|${now}`);
-    const environment = detectClientEnvironment();
 
-    await addDoc(collection(db, 'site_events'), {
-      event: 'page_view',
-      path,
-      sessionId: getStorageId(sessionStorage, SESSION_KEY),
-      visitorId: getStorageId(localStorage, VISITOR_KEY),
-      device: environment.device,
-      browser: environment.browser,
-      os: environment.os,
-      screen: environment.screen,
-      timezone: environment.timezone,
-      referrer: document.referrer.slice(0, 500),
-      createdAt: serverTimestamp(),
+    const day = getDayKey();
+    const isNewVisitor = isFirstVisitToday(localStorage, VISITOR_DAY_KEY, day);
+    const isNewSession = isFirstVisitToday(sessionStorage, SESSION_DAY_KEY, day);
+    const environment = detectClientEnvironment();
+    const statsRef = doc(db, 'site_stats', day);
+
+    await runTransaction(db, async (transaction) => {
+      const snapshot = await transaction.get(statsRef);
+      const fields = [
+        new FieldPath('pages', path),
+        new FieldPath('browsers', environment.browser),
+        new FieldPath('devices', environment.device),
+        new FieldPath('operatingSystems', environment.os),
+      ];
+
+      if (!snapshot.exists()) {
+        transaction.set(statsRef, {
+          date: day,
+          pageviews: 1,
+          visitors: isNewVisitor ? 1 : 0,
+          sessions: isNewSession ? 1 : 0,
+          pages: { [path]: 1 },
+          browsers: { [environment.browser]: 1 },
+          devices: { [environment.device]: 1 },
+          operatingSystems: { [environment.os]: 1 },
+          updatedAt: serverTimestamp(),
+        });
+        return;
+      }
+
+      transaction.update(
+        statsRef,
+        'pageviews',
+        1,
+        'visitors',
+        isNewVisitor ? 1 : 0,
+        'sessions',
+        isNewSession ? 1 : 0,
+        fields[0],
+        1,
+        fields[1],
+        1,
+        fields[2],
+        1,
+        fields[3],
+        1,
+        'updatedAt',
+        serverTimestamp()
+      );
     });
+
+    localStorage.setItem(VISITOR_DAY_KEY, day);
+    sessionStorage.setItem(SESSION_DAY_KEY, day);
   } catch {
     // Analytics failures must never block navigation.
   }
@@ -121,13 +178,7 @@ export async function fetchLiveGitHubStats(username = 'greedykid'): Promise<GitH
     });
     if (!res.ok) return null;
     const data = await res.json();
-    if (
-      typeof data.public_repos !== 'number' ||
-      typeof data.followers !== 'number' ||
-      typeof data.following !== 'number' ||
-      typeof data.created_at !== 'string'
-    ) return null;
-
+    if (typeof data.public_repos !== 'number' || typeof data.followers !== 'number' || typeof data.following !== 'number' || typeof data.created_at !== 'string') return null;
     return {
       publicRepos: data.public_repos,
       followers: data.followers,
@@ -147,9 +198,7 @@ function toNumber(value: unknown): number {
 
 function toNumberMap(value: unknown): Record<string, number> {
   if (!value || typeof value !== 'object') return {};
-  return Object.fromEntries(
-    Object.entries(value).filter(([, item]) => typeof item === 'number' && Number.isFinite(item))
-  ) as Record<string, number>;
+  return Object.fromEntries(Object.entries(value).filter(([, item]) => typeof item === 'number' && Number.isFinite(item))) as Record<string, number>;
 }
 
 function normalizeStats(id: string, value: Record<string, unknown>): SiteDailyStats {
@@ -166,10 +215,7 @@ function normalizeStats(id: string, value: Record<string, unknown>): SiteDailySt
   };
 }
 
-export function subscribeToSiteStats(
-  onData: (rows: SiteDailyStats[]) => void,
-  onError: () => void
-): Unsubscribe {
+export function subscribeToSiteStats(onData: (rows: SiteDailyStats[]) => void, onError: () => void): Unsubscribe {
   if (!isFirebaseConfigured) {
     onData([]);
     return () => undefined;
@@ -177,12 +223,7 @@ export function subscribeToSiteStats(
 
   return onSnapshot(
     collection(db, 'site_stats'),
-    (snapshot) => {
-      const rows = snapshot.docs
-        .map((docSnap) => normalizeStats(docSnap.id, docSnap.data()))
-        .sort((a, b) => a.date.localeCompare(b.date));
-      onData(rows);
-    },
+    (snapshot) => onData(snapshot.docs.map((item) => normalizeStats(item.id, item.data())).sort((a, b) => a.date.localeCompare(b.date))),
     onError
   );
 }

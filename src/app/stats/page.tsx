@@ -119,7 +119,7 @@ export default function StatsPage() {
         ) : siteStats.length === 0 ? (
           <div className="rounded-2xl border-2 border-dashed border-neutral-300 dark:border-white/15 p-10 text-center" role="status">
             <p className="font-bold text-neutral-800 dark:text-neutral-200">{locale === 'id' ? 'Belum ada data pengunjung.' : 'No visitor data yet.'}</p>
-            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{locale === 'id' ? 'Data akan muncul setelah page-view tracker dan Cloud Function menerima event pertama.' : 'Data will appear after the page-view tracker and Cloud Function receive the first event.'}</p>
+            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{locale === 'id' ? 'Data akan muncul setelah kunjungan pertama tercatat di Firestore. Statistik ini bersifat estimasi client-side.' : 'Data will appear after the first visit is recorded in Firestore. These metrics are client-side estimates.'}</p>
           </div>
         ) : (
           <>
