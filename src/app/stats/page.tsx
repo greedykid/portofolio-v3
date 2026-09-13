@@ -179,7 +179,7 @@ function TrafficChart({ locale, rows }: { locale: string; rows: SiteDailyStats[]
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div>
           <h2 className="text-lg md:text-xl font-bold text-neutral-900 dark:text-white">{locale === 'id' ? 'Tren pengunjung' : 'Visitor trend'}</h2>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">{locale === 'id' ? 'Agregasi harian dari site_stats.' : 'Daily aggregation from site_stats.'}</p>
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">{locale === 'id' ? `${rows.length} hari data dari Firestore.` : `${rows.length} day${rows.length === 1 ? '' : 's'} of Firestore data.`}</p>
         </div>
         <div className="flex flex-wrap gap-4 text-xs font-semibold text-neutral-600 dark:text-neutral-400">
           <Legend color="#6366f1" label="Pageviews" />
@@ -192,12 +192,24 @@ function TrafficChart({ locale, rows }: { locale: string; rows: SiteDailyStats[]
           {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (
             <line key={fraction} x1={padding.left} x2={width - padding.right} y1={y(max * fraction)} y2={y(max * fraction)} stroke="currentColor" className="text-neutral-200 dark:text-white/10" strokeWidth="1" />
           ))}
-          <path d={line('pageviews')} fill="none" stroke="#6366f1" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-          <path d={line('visitors')} fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          <path d={line('sessions')} fill="none" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          {(['pageviews', 'visitors', 'sessions'] as const).map((key) => (
+            <g key={key}>
+              <path d={line(key)} fill="none" stroke={key === 'pageviews' ? '#6366f1' : key === 'visitors' ? '#10b981' : '#f59e0b'} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+              {rows.map((row, index) => (
+                <circle key={`${key}-${row.id}`} cx={x(index)} cy={y(row[key] || 0)} r="6" fill={key === 'pageviews' ? '#6366f1' : key === 'visitors' ? '#10b981' : '#f59e0b'} stroke="#101420" strokeWidth="2">
+                  <title>{`${row.date}: ${row[key] || 0} ${key}`}</title>
+                </circle>
+              ))}
+            </g>
+          ))}
           {rows.map((row, index) => <text key={row.id} x={x(index)} y={height - 14} textAnchor="middle" className="fill-neutral-500 dark:fill-neutral-400 text-[11px]">{row.date.slice(5)}</text>)}
         </svg>
       </div>
+      {rows.length === 1 && (
+        <p className="mt-3 text-center text-xs text-neutral-500 dark:text-neutral-400">
+          {locale === 'id' ? 'Garis tren akan terlihat setelah data dari hari berikutnya masuk.' : 'The trend line will appear after another day is recorded.'}
+        </p>
+      )}
     </section>
   );
 }
