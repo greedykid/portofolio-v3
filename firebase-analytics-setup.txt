@@ -1,0 +1,511 @@
+FIREBASE ANALYTICS + CHART SETUP
+=================================
+
+PENTING
+-------
+Firestore Security Rules tidak dapat membuat chart. Rules hanya mengatur siapa
+boleh membaca atau menulis data.
+
+Agar chart statistik pengunjung bekerja otomatis, diperlukan 3 bagian:
+
+1. Firestore Rules.
+2. Tracker page-view di frontend.
+3. Cloud Function yang mengagregasi event menjadi site_stats.
+
+File ini berisi ketiga bagian tersebut. Tidak ada Firebase Admin private key di
+file ini. Jangan masukkan private key ke frontend atau ke file .env.local.
+
+
+BAGIAN 1: FIRESTORE RULES
+=========================
+
+Salin bagian ini ke Firebase Console > Firestore Database > Rules.
+
+```firestore
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validGuestbookCreate() {
+      return request.resource.data.keys().hasOnly([
+          'name',
+          'email',
+          'avatarUrl',
+          'message',
+          'avatarBg',
+          'likes',
+          'userId',
+          'createdAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 320
+        && request.resource.data.avatarUrl is string
+        && request.resource.data.avatarUrl.size() <= 1000
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 1
+        && request.resource.data.message.size() <= 2000
+        && request.resource.data.avatarBg is string
+        && request.resource.data.avatarBg in [
+          'bg-emerald-500',
+          'bg-indigo-500',
+          'bg-purple-500',
+          'bg-pink-500',
+          'bg-amber-500',
+          'bg-cyan-500',
+          'bg-rose-500'
+        ]
+        && request.resource.data.likes == 0
+        && (
+          request.resource.data.userId == null
+          || (
+            signedIn()
+            && request.resource.data.userId == request.auth.uid
+          )
+        )
+        && request.resource.data.createdAt == request.time;
+    }
+
+    function validLikeUpdate() {
+      return request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['likes'])
+        && resource.data.likes is int
+        && request.resource.data.likes is int
+        && request.resource.data.likes >= 0
+        && (
+          request.resource.data.likes == resource.data.likes + 1
+          || request.resource.data.likes == resource.data.likes - 1
+        );
+    }
+
+    function ownsGuestbookMessage() {
+      return signedIn()
+        && resource.data.userId is string
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // Guestbook: public read, controlled create, like, and delete.
+    match /guestbook/{messageId} {
+      allow read: if true;
+      allow create: if validGuestbookCreate();
+      allow update: if validLikeUpdate();
+      allow delete: if ownsGuestbookMessage();
+    }
+
+    // Raw page-view events are write-only from the browser.
+    match /site_events/{eventId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'event',
+          'path',
+          'sessionId',
+          'visitorId',
+          'device',
+          'browser',
+          'os',
+          'screen',
+          'timezone',
+          'referrer',
+          'createdAt'
+        ])
+        && request.resource.data.event == 'page_view'
+        && request.resource.data.path is string
+        && request.resource.data.path.size() >= 1
+        && request.resource.data.path.size() <= 200
+        && request.resource.data.path.matches('^/.*')
+        && request.resource.data.sessionId is string
+        && request.resource.data.sessionId.size() >= 16
+        && request.resource.data.sessionId.size() <= 128
+        && request.resource.data.visitorId is string
+        && request.resource.data.visitorId.size() >= 16
+        && request.resource.data.visitorId.size() <= 128
+        && request.resource.data.device is string
+        && request.resource.data.device.size() <= 40
+        && request.resource.data.browser is string
+        && request.resource.data.browser.size() <= 60
+        && request.resource.data.os is string
+        && request.resource.data.os.size() <= 60
+        && request.resource.data.screen is string
+        && request.resource.data.screen.size() <= 30
+        && request.resource.data.timezone is string
+        && request.resource.data.timezone.size() <= 80
+        && request.resource.data.referrer is string
+        && request.resource.data.referrer.size() <= 500
+        && request.resource.data.createdAt == request.time;
+
+      allow read, update, delete: if false;
+    }
+
+    // These collections are maintained only by Cloud Functions/Admin SDK.
+    match /site_stats/{statId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /site_event_locks/{lockId} {
+      allow read, write: if false;
+    }
+
+    match /site_sessions/{sessionId} {
+      allow read, write: if false;
+    }
+
+    match /site_visitors/{visitorId} {
+      allow read, write: if false;
+    }
+  }
+}
+```
+
+
+BAGIAN 2: FRONTEND PAGE-VIEW TRACKER
+=====================================
+
+Buat file:
+
+src/common/libs/siteAnalytics.ts
+
+```ts
+import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { db, isFirebaseConfigured } from '@/common/libs/firebase';
+
+const SESSION_KEY = 'site_analytics_session_v1';
+const VISITOR_KEY = 'site_analytics_visitor_v1';
+
+function createId(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return crypto.randomUUID();
+  }
+
+  return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function getStorageId(storage: Storage, key: string): string {
+  let value = storage.getItem(key);
+  if (!value) {
+    value = createId();
+    storage.setItem(key, value);
+  }
+  return value;
+}
+
+function detectEnvironment() {
+  const ua = navigator.userAgent;
+  let browser = 'Other browser';
+  if (/edg/i.test(ua)) browser = 'Edge';
+  else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
+  else if (/safari/i.test(ua) && !/chrome/i.test(ua)) browser = 'Safari';
+  else if (/opr\//i.test(ua)) browser = 'Opera';
+  else if (/chrome|crios/i.test(ua)) browser = 'Chrome';
+
+  let os = 'Other OS';
+  if (/windows nt/i.test(ua)) os = 'Windows';
+  else if (/macintosh|mac os x/i.test(ua)) os = 'macOS';
+  else if (/android/i.test(ua)) os = 'Android';
+  else if (/iphone|ipad|ipod/i.test(ua)) os = 'iOS';
+  else if (/linux/i.test(ua)) os = 'Linux';
+
+  let device = 'Desktop';
+  if (/tablet|ipad/i.test(ua)) device = 'Tablet';
+  else if (/mobile/i.test(ua)) device = 'Mobile';
+
+  return {
+    browser,
+    os,
+    device,
+    screen: `${window.screen.width}x${window.screen.height}`,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown',
+  };
+}
+
+export async function trackPageView(pathname: string): Promise<void> {
+  if (!isFirebaseConfigured || typeof window === 'undefined') return;
+
+  try {
+    const path = pathname.split('?')[0].slice(0, 200) || '/';
+    const environment = detectEnvironment();
+    const sessionId = getStorageId(sessionStorage, SESSION_KEY);
+    const visitorId = getStorageId(localStorage, VISITOR_KEY);
+
+    await addDoc(collection(db, 'site_events'), {
+      event: 'page_view',
+      path,
+      sessionId,
+      visitorId,
+      device: environment.device,
+      browser: environment.browser,
+      os: environment.os,
+      screen: environment.screen,
+      timezone: environment.timezone,
+      referrer: document.referrer.slice(0, 500),
+      createdAt: serverTimestamp(),
+    });
+  } catch {
+    // Analytics must never break the website.
+  }
+}
+```
+
+Buat file tracker component:
+
+src/common/components/elements/AnalyticsTracker.tsx
+
+```tsx
+'use client';
+
+import { useEffect } from 'react';
+import { usePathname } from 'next/navigation';
+import { trackPageView } from '@/common/libs/siteAnalytics';
+
+export default function AnalyticsTracker() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (pathname) void trackPageView(pathname);
+  }, [pathname]);
+
+  return null;
+}
+```
+
+Tambahkan tracker ke:
+
+src/common/components/layouts/index.tsx
+
+Tambahkan import:
+
+```tsx
+import AnalyticsTracker from '@/common/components/elements/AnalyticsTracker';
+```
+
+Tambahkan di dalam return, misalnya setelah pembuka div:
+
+```tsx
+<AnalyticsTracker />
+```
+
+
+BAGIAN 3: CLOUD FUNCTION AGGREGATOR
+====================================
+
+Buat folder functions dan file functions/index.js.
+Cloud Function memakai Admin SDK, sehingga dapat menulis site_stats tanpa
+melewati aturan write browser.
+
+```js
+const { onDocumentCreated } = require('firebase-functions/v2/firestore');
+const { initializeApp } = require('firebase-admin/app');
+const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+
+initializeApp();
+const db = getFirestore();
+
+function cleanKey(value, fallback) {
+  const result = String(value || fallback)
+    .replace(/[.#[/\\*\]]/g, '_')
+    .slice(0, 120);
+  return result || fallback;
+}
+
+function dayKey(timestamp) {
+  const date = timestamp instanceof Date ? timestamp : new Date();
+  return date.toISOString().slice(0, 10);
+}
+
+exports.aggregatePageView = onDocumentCreated(
+  'site_events/{eventId}',
+  async (event) => {
+    const snapshot = event.data;
+    if (!snapshot) return;
+
+    const data = snapshot.data();
+    if (data.event !== 'page_view') return;
+
+    const eventId = event.params.eventId;
+    const createdAt = data.createdAt?.toDate?.() || new Date();
+    const date = dayKey(createdAt);
+    const path = cleanKey(data.path, '/');
+    const browser = cleanKey(data.browser, 'Other browser');
+    const device = cleanKey(data.device, 'Other device');
+    const os = cleanKey(data.os, 'Other OS');
+    const sessionId = cleanKey(data.sessionId, 'unknown-session');
+    const visitorId = cleanKey(data.visitorId, 'unknown-visitor');
+
+    const lockRef = db.doc(`site_event_locks/${eventId}`);
+    const statsRef = db.doc(`site_stats/${date}`);
+    const sessionRef = db.doc(`site_sessions/${date}_${sessionId}`);
+    const visitorRef = db.doc(`site_visitors/${date}_${visitorId}`);
+
+    await db.runTransaction(async (transaction) => {
+      const lock = await transaction.get(lockRef);
+      if (lock.exists) return;
+
+      const session = await transaction.get(sessionRef);
+      const visitor = await transaction.get(visitorRef);
+
+      const update = {
+        date,
+        updatedAt: FieldValue.serverTimestamp(),
+        pageviews: FieldValue.increment(1),
+        [`pages.${path}`]: FieldValue.increment(1),
+        [`browsers.${browser}`]: FieldValue.increment(1),
+        [`devices.${device}`]: FieldValue.increment(1),
+        [`operatingSystems.${os}`]: FieldValue.increment(1),
+      };
+
+      if (!session.exists) {
+        update.sessions = FieldValue.increment(1);
+        transaction.create(sessionRef, {
+          createdAt: FieldValue.serverTimestamp(),
+        });
+      }
+
+      if (!visitor.exists) {
+        update.visitors = FieldValue.increment(1);
+        transaction.create(visitorRef, {
+          createdAt: FieldValue.serverTimestamp(),
+        });
+      }
+
+      transaction.set(statsRef, update, { merge: true });
+      transaction.create(lockRef, {
+        eventId,
+        processedAt: FieldValue.serverTimestamp(),
+      });
+    });
+  }
+);
+```
+
+Buat functions/package.json:
+
+```json
+{
+  "name": "site-analytics-functions",
+  "private": true,
+  "engines": {
+    "node": "20"
+  },
+  "main": "index.js",
+  "dependencies": {
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0"
+  }
+}
+```
+
+Dari root project, jalankan:
+
+```bash
+mkdir -p functions
+cd functions
+npm install
+cd ..
+npx firebase-tools login
+npx firebase init functions
+npx firebase deploy --only firestore:rules,functions
+```
+
+Jika Firebase CLI belum terpasang:
+
+```bash
+npm install --global firebase-tools
+```
+
+
+BAGIAN 4: DATA UNTUK CHART
+===========================
+
+Setelah Function berjalan, Firestore akan memiliki dokumen seperti:
+
+site_stats/2026-09-13
+
+```json
+{
+  "date": "2026-09-13",
+  "pageviews": 42,
+  "visitors": 18,
+  "sessions": 27,
+  "pages": {
+    "/": 15,
+    "/projects": 12,
+    "/blog": 8
+  },
+  "browsers": {
+    "Chrome": 30,
+    "Safari": 8
+  },
+  "devices": {
+    "Desktop": 20,
+    "Mobile": 22
+  },
+  "operatingSystems": {
+    "Windows": 18,
+    "Android": 16
+  }
+}
+```
+
+Halaman /stats membaca collection site_stats menggunakan getDocs atau
+onSnapshot. Chart harus mengambil field berikut:
+
+- Chart harian: date, pageviews, visitors, sessions.
+- Halaman populer: pages.
+- Browser: browsers.
+- Perangkat: devices.
+- Sistem operasi: operatingSystems.
+
+Jangan membaca site_events dari browser. Collection itu sengaja write-only.
+
+
+BAGIAN 5: ENVIRONMENT FIREBASE
+===============================
+
+Buat .env.local di root project. Gunakan nilai Web App dari Firebase Console.
+
+```env
+NEXT_PUBLIC_FIREBASE_API_KEY=your_web_api_key
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your_project_id
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.firebasestorage.app
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+NEXT_PUBLIC_FIREBASE_APP_ID=your_app_id
+NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID=your_measurement_id
+```
+
+Jangan masukkan ke frontend:
+
+- Firebase Admin private key.
+- serviceAccountKey.json.
+- Client secret.
+- Password atau token administrator.
+
+
+BAGIAN 6: PENGECEKAN
+=====================
+
+1. Deploy Firestore Rules.
+2. Deploy Cloud Function.
+3. Jalankan website.
+4. Buka beberapa route berbeda.
+5. Cek Firestore:
+   - site_events bertambah.
+   - site_event_locks bertambah.
+   - site_stats/YYYY-MM-DD dibuat atau diperbarui.
+6. Pastikan halaman /stats hanya membaca site_stats.
+7. Uji guestbook, login Google, kirim pesan, like, dan hapus pesan milik
+   sendiri.
+
+Catatan akurasi:
+- visitors dihitung dari visitorId anonim di localStorage per hari.
+- sessions dihitung dari sessionId di sessionStorage per hari.
+- Tidak ada IP address atau negara yang dicatat.
+- Data lama tidak otomatis berubah menjadi analytics.
+- Chart baru mulai terisi setelah tracker dan Cloud Function dideploy.
