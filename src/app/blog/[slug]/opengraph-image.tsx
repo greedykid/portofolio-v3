@@ -75,7 +75,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                   color: '#818cf8',
                 }}
               >
-                #{tag}
+                {`#${tag}`}
               </div>
             ))}
           </div>
