@@ -8,6 +8,9 @@ interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
+/** Alamat di luar daftar langsung dijawab 404. */
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const projects = getAllProjects();
   return projects.map((project) => ({ slug: project.id }));

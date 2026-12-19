@@ -90,9 +90,9 @@
 
 **Files:** Modify `src/app/blog/**`. Create `src/modules/blog/{PostList,Reader,illustrations}.tsx`.
 
-- [ ] Daftar isi, garis kemajuan, salin kode, artikel berikutnya. Gambar OG tetap.
-- [ ] Artikel baru tanpa ilustrasi tetap tampil dengan ilustrasi bawaan.
-- [ ] Commit `feat: rebuild blog pages`.
+- [x] Daftar isi, garis kemajuan, salin kode, artikel berikutnya. Gambar OG tetap.
+- [x] Artikel baru tanpa ilustrasi tetap tampil dengan ilustrasi bawaan.
+- [x] Commit `feat: rebuild blog pages`.
 
 ### Task 6: Buku tamu dan kontak
 

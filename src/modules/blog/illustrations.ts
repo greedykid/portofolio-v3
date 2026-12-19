@@ -9,3 +9,33 @@ export const POST_ART: Record<string, string> = {
   'pengenalan-jaringan-lan-wan':
     '<path d="M196 196V250H604V196M196 250V274M604 250V274" fill="none" style="stroke-width:3"/><circle class="il-pk" cx="196" cy="250" r="9" fill="#05b843"/><g fill="#f6f3ec"><path d="M96 116 196 52 296 116V196H96Z"/><path d="M504 116 604 52 704 116V196H504Z"/></g><g fill="#1236ff"><path d="M124 130h54v38h-54zM214 130h54v38h-54z"/></g><g fill="#ff4420"><path d="M532 130h54v38h-54zM622 130h54v38h-54z"/></g><path d="M140 182h22M230 182h22M548 182h22M638 182h22" fill="none" style="stroke-width:4"/><path d="M346 222H454V276H346Z" fill="#ffb60f"/><path d="M366 222V176M434 222V176" fill="none" style="stroke-width:4"/><circle cx="366" cy="249" r="5" fill="#fff"/><circle cx="388" cy="249" r="5" fill="#fff"/><circle cx="410" cy="249" r="5" fill="#05b843"/><g class="il-wv" fill="none"><path d="M376 158q24-22 48 0M360 138q40-36 80 0M344 118q56-50 112 0"/></g>',
 };
+
+const COLORS = ['#1236ff', '#ff4420', '#ffb60f', '#05b843', '#ff9aee', '#f6f3ec'];
+
+/** Gambar bawaan untuk tulisan baru yang belum punya ilustrasi sendiri. Selalu sama untuk slug yang sama. */
+export function defaultArt(slug: string): string {
+  let seed = 7;
+  for (const c of slug) seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+  const next = () => (seed = (seed * 1103515245 + 12345) >>> 0) / 2 ** 32;
+  return Array.from({ length: 12 }, (_, i) => {
+    const x = 160 + (i % 6) * 80;
+    const y = 80 + Math.floor(i / 6) * 80;
+    const fill = COLORS[Math.floor(next() * 6)];
+    const shape = [
+      `M${x} ${y}h80v80h-80z`,
+      `M${x} ${y + 80}V${y}l80 80z`,
+      `M${x} ${y + 80}v-40a40 40 0 0 1 80 0v40z`,
+      `M${x} ${y + 80}V${y}a80 80 0 0 1 80 80z`,
+      `M${x} ${y + 40}a40 40 0 0 1 80 0a40 40 0 0 1-80 0z`,
+    ][Math.floor(next() * 5)];
+    return `<path d="${shape}" fill="${fill}"/>`;
+  }).join('');
+}
+
+/** Penanda dan warna latar tulisan, berputar menurut urutannya di daftar. */
+export const POST_LOOK = [
+  { mark: 's0', bg: '#9db0ff' },
+  { mark: 's1', bg: '#ffb09f' },
+  { mark: 's2', bg: '#ffd982' },
+  { mark: 's4', bg: '#ffc9f6' },
+] as const;

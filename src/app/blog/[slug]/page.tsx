@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getAllPosts, getPostBySlug } from '@/common/libs/blog';
-import BlogDetailClient from '@/app/blog/[slug]/BlogDetailClient';
+import Reader from '@/modules/blog/Reader';
+import '../blog.css';
 
 interface BlogDetailPageProps {
   params: Promise<{ slug: string }>;
 }
+
+/** Alamat di luar daftar langsung dijawab 404. */
+export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const posts = await getAllPosts();
@@ -31,7 +35,8 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
 
   if (!post) notFound();
 
-  const morePosts = allPosts.filter((p) => p.slug !== slug);
+  const i = allPosts.findIndex((p) => p.slug === slug);
+  const next = allPosts.length > 1 ? allPosts[(i + 1) % allPosts.length] : null;
 
-  return <BlogDetailClient post={post} morePosts={morePosts} />;
+  return <Reader key={slug} post={post} no={i + 1} total={allPosts.length} next={next} />;
 }
