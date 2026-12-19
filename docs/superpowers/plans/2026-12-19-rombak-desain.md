@@ -100,10 +100,10 @@
 
 **Interfaces:** `strapToField(i: 0|1|2|3|4): string`, `fieldToStrap(v: string): number`.
 
-- [ ] Tes: biru, merah, kuning, hijau, pink menjadi `bg-indigo-500`, `bg-rose-500`, `bg-amber-500`, `bg-emerald-500`, `bg-pink-500`; nilai lama `bg-purple-500`, `bg-cyan-500`, dan nilai asing tetap dapat warna.
-- [ ] Email selalu dikirim sebagai `''`. Tiga pesan bawaan dihapus. Login, hapus, dan suka tetap ada.
-- [ ] Pesan error ramah saat Firestore gagal.
-- [ ] Commit `feat: rebuild guestbook and contact, stop storing guest emails`.
+- [x] Tes: biru, merah, kuning, hijau, pink menjadi `bg-indigo-500`, `bg-rose-500`, `bg-amber-500`, `bg-emerald-500`, `bg-pink-500`; nilai lama `bg-purple-500`, `bg-cyan-500`, dan nilai asing tetap dapat warna.
+- [x] Email selalu dikirim sebagai `''`. Tiga pesan bawaan dihapus. Login, hapus, dan suka tetap ada.
+- [x] Pesan error ramah saat Firestore gagal.
+- [x] Commit `feat: rebuild guestbook and contact, stop storing guest emails`.
 
 ### Task 7: Halaman lain
 
