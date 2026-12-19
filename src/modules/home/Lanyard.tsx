@@ -26,6 +26,8 @@ export default function Lanyard({ live }: { live: boolean }) {
     const l = createLanyard();
     const el = card.current!;
     const svg = rig.current!;
+    // disimpan karena ref sudah kosong saat satu frame terakhir jalan setelah halaman dilepas
+    const faces = flip.current!;
     const all = (s: string) => [...svg.querySelectorAll<SVGElement>(s)];
     const mid = svg.querySelector<SVGPathElement>('#hm-mid')!;
     const front = all('.hm-f');
@@ -77,7 +79,7 @@ export default function Lanyard({ live }: { live: boolean }) {
       clip.setAttribute('transform', `translate(${e.x} ${e.y})rotate(${rot})scale(${S})`);
       const o = 20 * S;
       el.style.transform = `translate(${e.x + Math.sin(a) * o}px,${e.y + Math.cos(a) * o}px) rotate(${rot}deg) scale(${S})`;
-      flip.current!.style.transform = `rotateY(${l.turn}deg)`;
+      faces.style.transform = `rotateY(${l.turn}deg)`;
       el.style.setProperty('--g', clamp((Math.abs(rot) - 2) * 2.2 + Math.abs(l.turn - (l.flipped ? 180 : 0)) * 1.6, 0, 100) + '%');
     };
 

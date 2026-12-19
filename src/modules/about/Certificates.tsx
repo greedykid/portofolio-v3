@@ -68,11 +68,12 @@ export default function Certificates() {
     if (CERTIFICATES[at].pdf) new Image().src = image(at, 1);
     if (isStill()) return;
     const S = 22;
+    const cover = veil.current!;
     let raf = 0;
     let t0 = 0;
     const frame = (now: number) => {
       t0 ||= now;
-      const { x, w, h } = fitCanvas(veil.current!);
+      const { x, w, h } = fitCanvas(cover);
       const q = (now - t0) / 620;
       const nx = Math.ceil(w / S);
       const ny = Math.ceil(h / S);

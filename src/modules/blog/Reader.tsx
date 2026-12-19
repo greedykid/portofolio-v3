@@ -49,6 +49,7 @@ export default function Reader({ post, no, total, next }: Props) {
 
   useEffect(() => {
     const sc = document.getElementById('scroll')!;
+    const side = aside.current!;
     const heads = [...root.current!.querySelectorAll('.bl-prose h2')];
     const mark = () => {
       const max = Math.max(1, sc.scrollHeight - sc.clientHeight);
@@ -58,7 +59,7 @@ export default function Reader({ post, no, total, next }: Props) {
       });
       if (sc.scrollTop >= max - 4 && sc.scrollTop > 0) n = heads.length - 1;
       setAt(n);
-      aside.current!.style.setProperty('--p', String(clamp(sc.scrollTop / max)));
+      side.style.setProperty('--p', String(clamp(sc.scrollTop / max)));
     };
     mark();
     sc.addEventListener('scroll', mark, { passive: true });

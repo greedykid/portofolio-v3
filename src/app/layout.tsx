@@ -14,7 +14,7 @@ const serif = Instrument_Serif({ weight: '400', style: 'italic', subsets: ['lati
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.title}: ${PROFILE.name}`,
+    default: SITE.title,
     template: `%s | ${PROFILE.name}`,
   },
   description: SITE.description,
@@ -58,15 +58,12 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'id_ID',
     alternateLocale: ['en_US'],
-    url: SITE.url,
-    title: SITE.title,
-    description: SITE.description,
+    // judul dan keterangannya mengikuti tiap halaman
+    url: './',
     siteName: SITE.name,
   },
   twitter: {
     card: 'summary_large_image',
-    title: SITE.title,
-    description: SITE.description,
     creator: '@rizkiarbi',
   },
   // relatif terhadap alamat tiap halaman, supaya tidak semua halaman mengaku sebagai beranda
@@ -107,7 +104,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="id" className={`light ${serif.variable}`} suppressHydrationWarning>
+    <html lang="id" className={serif.variable} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"

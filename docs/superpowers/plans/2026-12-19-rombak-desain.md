@@ -114,7 +114,7 @@
 
 ### Task 8: Pembersihan dan uji akhir
 
-- [ ] Hapus sidebar, layout lama, ThemeContext, Brakle, modul yang tidak dipakai, dan semua kelas `dark:`. `grep -rn "dark:" src` kosong.
-- [ ] Ambil ulang gambar "Portofolio ini" dari situs baru.
-- [ ] Jalankan seluruh syarat selesai di spec, lalu satu tinjauan akhir seluruh branch.
-- [ ] Push branch dan buat preview hanya setelah Rizki setuju.
+- [x] Hapus sidebar, layout lama, ThemeContext, Brakle, modul yang tidak dipakai, dan semua kelas `dark:`. `grep -rn "dark:" src` kosong.
+- [x] Ambil ulang gambar "Portofolio ini" dari situs baru.
+- [x] Jalankan seluruh syarat selesai di spec, lalu satu tinjauan akhir seluruh branch.
+- [x] Push branch dan buat preview hanya setelah Rizki setuju.
