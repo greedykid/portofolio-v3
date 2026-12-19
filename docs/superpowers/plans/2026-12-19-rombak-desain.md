@@ -81,10 +81,10 @@
 
 **Files:** Modify `src/common/constant/experience.ts`, `src/app/about/page.tsx`, `src/app/setup/page.tsx`. Create `src/modules/about/{Skills,TechStack,Wave,Certificates}.tsx`, `src/modules/setup/Desk.tsx`, `src/common/constant/{tech,setup}.ts`, `public/images/certificates/*.webp`.
 
-- [ ] Nomor sertifikat: 273573, 359981, 250364, 561586, 393074, 949696, 519006, 661257.
-- [ ] Tes: setiap teknologi menunjuk proyek yang ada; setiap gambar sertifikat ada di `public`.
-- [ ] Tes browser: dialog sertifikat (panah, Escape, klik luar, fokus kembali), meja dua arah.
-- [ ] Commit `feat: rebuild about and setup pages`.
+- [x] Nomor sertifikat: 273573, 359981, 250364, 561586, 393074, 949696, 519006, 661257.
+- [x] Tes: setiap teknologi menunjuk proyek yang ada; setiap gambar sertifikat ada di `public`.
+- [x] Tes browser: dialog sertifikat (panah, Escape, klik luar, fokus kembali), meja dua arah.
+- [x] Commit `feat: rebuild about and setup pages`.
 
 ### Task 5: Tulisan
 

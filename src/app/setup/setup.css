@@ -1,0 +1,36 @@
+.st { min-height: 100vh; min-height: 100dvh; padding-top: 15vh; padding-bottom: 70px; }
+.st-left { grid-column: span 6; position: sticky; top: 84px; align-self: start; padding-right: 24px; }
+.st-left .sh-say { max-width: 21em; }
+.st-desk { display: block; width: 100%; margin-top: 26px; background: #dad3c8; }
+.st-desk :is(path, rect, circle, ellipse) { stroke: #222; stroke-width: 1.5; vector-effect: non-scaling-stroke; fill: #f6f3ec; }
+.st-desk .st-n { fill: none; }
+.st-desk .st-d { fill: #222; }
+.st-desk g { cursor: pointer; }
+.st-desk .st-f { transition: fill .25s; }
+.st-desk .st-on .st-f { fill: var(--c); }
+.st-desk .st-on { animation: st-hop .5s var(--ease); }
+@keyframes st-hop { 40% { transform: translateY(-9px); } }
+.st-desk text { font-size: 23px; font-weight: 500; letter-spacing: -.03em; text-anchor: middle; dominant-baseline: central; fill: #0f0f11; pointer-events: none; }
+.st-right { grid-column: 7 / -1; }
+.st-right section + section { margin-top: 44px; }
+.st-right h2 { margin-bottom: 8px; }
+.st-list { border-top: 1px solid var(--line); }
+.st-list li { border-bottom: 1px solid var(--line); }
+.st-list button { width: 100%; min-height: 56px; display: flex; align-items: center; text-align: left; font-size: clamp(20px, 1.75vw, 30px); letter-spacing: -.035em; line-height: 1.1; padding: 9px 0; }
+.st-list i { width: .5em; height: .5em; flex: none; margin-left: -.5em; background: var(--c); transform: scale(0) rotate(-120deg); transition: .4s var(--ease); }
+.st-list .st-on i { transform: none; margin: 0 .42em 0 0; }
+.st-list em { margin-left: auto; padding-left: 18px; font-size: 17px; letter-spacing: 0; color: var(--mute); text-align: right; }
+.st-more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .4s var(--ease), visibility .4s; }
+.st-more p { overflow: hidden; font-size: 17px; line-height: 1.45; max-width: 34em; }
+.st-open .st-more { grid-template-rows: 1fr; visibility: visible; }
+.st-open .st-more p { padding-bottom: 18px; }
+.st-back { margin-top: 44px; }
+
+@media (max-width: 820px) {
+  .st { padding-top: 96px; }
+  /* gambar mejanya tetap terlihat saat daftar digulir */
+  .st-left { display: contents; }
+  .st-left .sh-say, .st-right { grid-column: 1 / -1; }
+  .st-desk { grid-column: 1 / -1; position: sticky; top: 60px; z-index: 2; margin: 18px 0 26px; box-shadow: 0 0 0 8px var(--paper); }
+  .st-list button { scroll-margin-top: 320px; }
+}
