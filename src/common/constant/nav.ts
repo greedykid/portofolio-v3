@@ -18,6 +18,14 @@ const SUB: Record<string, { title: Pair; parent: string }> = {
   '/behind-the-scenes': { title: ['Di balik layar', 'Behind the scenes'], parent: '/' },
 };
 
+/** Nama dan nomor proyek untuk header dan transisi. Harus sama dengan PROJECTS, dijaga oleh tes. */
+export const PROJECT_NAMES: Record<string, Pair> = {
+  'berkah-mulia': ['Berkah Mulia', 'Berkah Mulia'],
+  gegares: ['GEGARES', 'GEGARES'],
+  portofolio: ['Portofolio ini', 'This portfolio'],
+};
+const projectIds = Object.keys(PROJECT_NAMES);
+
 export const MORE = ['/stats', '/links', '/tools', '/behind-the-scenes'].map((href) => ({
   href,
   title: SUB[href].title,
@@ -39,9 +47,10 @@ export function pageInfo(pathname: string): PageInfo {
   const parent = sub?.parent ?? NAV.find((n) => n.href !== '/' && (path === n.href || path.startsWith(n.href + '/')))?.href ?? '/';
   const i = NAV.findIndex((n) => n.href === parent);
   const top = NAV[i];
+  const item = projectIds.indexOf(path.replace('/projects/', ''));
   return {
-    title: sub?.title ?? top.title,
-    no: `0${i + 1}`,
+    title: sub?.title ?? PROJECT_NAMES[projectIds[item]] ?? top.title,
+    no: `0${(item < 0 ? i : item) + 1}`,
     bg: top.bg,
     fg: top.fg,
     parent,

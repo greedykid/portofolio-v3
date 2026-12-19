@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NAV, MORE, pageInfo } from './nav.ts';
+import { NAV, MORE, PROJECT_NAMES, pageInfo } from './nav.ts';
+import { PROJECTS } from './projects.ts';
+import { PROJECT_ART } from '../../modules/projects/illustrations.ts';
+import { existsSync } from 'node:fs';
 
 test('halaman anak menyalakan menu induknya', () => {
   assert.equal(pageInfo('/projects/gegares').parent, '/projects');
@@ -21,4 +24,18 @@ test('alamat asing dan garis miring di akhir tidak error', () => {
   assert.equal(pageInfo('/tidak-ada').parent, '/');
   assert.equal(pageInfo('/projects/').nested, false);
   assert.equal(pageInfo('/projectsx').parent, '/');
+});
+
+test('nama, ilustrasi, dan gambar proyek lengkap', () => {
+  assert.deepEqual(Object.entries(PROJECT_NAMES), PROJECTS.map((p) => [p.id, [...p.card.name]]));
+  for (const p of PROJECTS) {
+    assert.ok(PROJECT_ART[p.id], p.id);
+    for (const i of p.card.images) if (i !== 'erd') assert.ok(existsSync(`public${i.src}`), i.src);
+  }
+  assert.equal(pageInfo('/projects/gegares').title[0], 'GEGARES');
+  assert.equal(pageInfo('/projects/gegares').no, '02');
+});
+
+test('domain yang mati tidak ditautkan', () => {
+  assert.ok(!JSON.stringify(PROJECTS).includes('gegares.shop'));
 });

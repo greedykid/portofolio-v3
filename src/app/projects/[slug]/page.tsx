@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getAllProjects, getProjectBySlug } from '@/common/libs/projects';
-import ProjectDetailClient from '@/app/projects/[slug]/ProjectDetailClient';
+import ProjectStory from '@/modules/projects/ProjectStory';
+import '../projects.css';
 
 interface ProjectDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -24,8 +25,10 @@ export async function generateMetadata({ params }: ProjectDetailPageProps): Prom
 
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
   const { slug } = await params;
-  const project = getProjectBySlug(slug);
-  if (!project) notFound();
+  const all = getAllProjects();
+  const i = all.findIndex((p) => p.id === slug);
+  if (i < 0) notFound();
+  const { id, card } = all[(i + 1) % all.length];
 
-  return <ProjectDetailClient project={project} />;
+  return <ProjectStory key={slug} project={all[i]} no={i + 1} total={all.length} next={{ id, card }} />;
 }

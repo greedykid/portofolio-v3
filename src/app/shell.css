@@ -165,3 +165,13 @@ body { background: #0e0e0e; color: var(--ink); font-size: 15px; line-height: 1.4
   .sh-huge { white-space: normal; font-size: min(24.5vw, 21vh); line-height: .92; }
   .sh-root .sh-huge em { display: block; font-size: 1.15em; }
 }
+.sh-meta { display: grid; grid-template-columns: 78px 1fr; gap: 2px 12px; margin-top: 12px; }
+.sh-meta dt { color: var(--mute); }
+.sh-meta dd { overflow-wrap: anywhere; }
+.sh-ul { border-top: 1px solid var(--line); }
+.sh-ul li { position: relative; padding: 11px 0 11px 34px; border-bottom: 1px solid var(--line); }
+.sh-ul li::before { content: ""; position: absolute; left: 2px; top: 1.3em; width: 9px; height: 9px; background: var(--ink); }
+.sh-next { display: block; margin-top: 60px; border-top: 1px solid var(--ink); padding-top: 12px; font-size: 15px; }
+.sh-next b { display: flex; align-items: baseline; font-weight: 400; font-size: clamp(30px, 4.2vw, 72px); line-height: 1.02; letter-spacing: -.05em; margin-top: 14px; }
+.sh-next i { width: .42em; height: .42em; flex: none; align-self: center; margin-left: -.42em; transform: scale(0) rotate(-120deg); transition: .45s var(--ease); }
+.sh-next:hover i, .sh-next:focus-visible i { transform: none; margin: 0 .24em 0 0; }

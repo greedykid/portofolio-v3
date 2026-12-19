@@ -69,8 +69,9 @@ export const metadata: Metadata = {
     description: SITE.description,
     creator: '@rizkiarbi',
   },
+  // relatif terhadap alamat tiap halaman, supaya tidak semua halaman mengaku sebagai beranda
   alternates: {
-    canonical: SITE.url,
+    canonical: './',
   },
 };
 

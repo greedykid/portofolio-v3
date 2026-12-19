@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/common/context/LanguageContext';
-import { NAV, pageInfo } from '@/common/constant/nav';
+import { NAV, PROJECT_NAMES, pageInfo, type PageInfo } from '@/common/constant/nav';
 import { PAL } from '@/motion/math';
 import Logo from './Logo';
 import { useShell } from './ShellContext';
@@ -17,6 +17,12 @@ export function tint(e: { currentTarget: HTMLElement }) {
   b.dataset.tint = String(n);
   b.style.setProperty('--hb', PAL[n]);
   b.style.setProperty('--ht', n ? '#0f0f11' : '#fff');
+}
+
+function note(pathname: string, info: PageInfo, l: 0 | 1) {
+  if (pathname === '/projects') return `0${Object.keys(PROJECT_NAMES).length} ${['proyek', 'projects'][l]}`;
+  const parent = NAV.find((n) => n.href === info.parent)!;
+  return info.nested && info.parent !== '/' && info.title !== parent.title ? info.title[l] : null;
 }
 
 const clock = () =>
@@ -57,7 +63,7 @@ export default function Header() {
         ) : (
           <>
             <span className="sh-mute">({info.parent === '/' ? info.title[l] : parent.title[l]})</span>{' '}
-            {info.nested && info.parent !== '/' && info.title !== parent.title ? info.title[l] : 'Rizki Arbiansyah'}
+            {note(pathname, info, l) ?? 'Rizki Arbiansyah'}
           </>
         )}
       </p>

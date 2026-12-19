@@ -72,10 +72,10 @@
 
 **Files:** Modify `src/common/constant/projects.ts`, `src/app/projects/**`. Create `src/modules/projects/{ProjectList,ProjectStory,illustrations}.tsx`, gambar proyek di `public/images/projects`.
 
-- [ ] Tambah proyek `portofolio`, teks singkat tiga bagian per proyek, ID dan EN.
-- [ ] Daftar proyek, rantai gambar, lalu studi kasus lengkap di bawahnya. `gegares.shop` tidak ditautkan.
-- [ ] Tes: tiga alamat proyek 200 dan ada di sitemap; teks studi kasus lama masih ada di HTML.
-- [ ] Commit `feat: rebuild project pages`.
+- [x] Tambah proyek `portofolio`, teks singkat tiga bagian per proyek, ID dan EN.
+- [x] Daftar proyek, rantai gambar, lalu studi kasus lengkap di bawahnya. `gegares.shop` tidak ditautkan.
+- [x] Tes: tiga alamat proyek 200 dan ada di sitemap; teks studi kasus lama masih ada di HTML.
+- [x] Commit `feat: rebuild project pages`.
 
 ### Task 4: Tentang, sertifikat, meja kerja
 

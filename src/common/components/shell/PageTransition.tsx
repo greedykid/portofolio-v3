@@ -15,6 +15,8 @@ function internalTarget(e: MouseEvent): URL | null {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return null;
   const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
   if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return null;
+  // tautan yang mengatur sendiri kapan dan bagaimana pindah halaman
+  if (a.dataset.own !== undefined) return null;
   const url = new URL(a.href, location.href);
   if (url.origin !== location.origin || url.pathname === location.pathname) return null;
   if (/\.[a-z0-9]{2,5}$/i.test(url.pathname) || url.pathname.startsWith('/api/')) return null;

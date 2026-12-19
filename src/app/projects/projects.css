@@ -1,0 +1,79 @@
+.pj-list { min-height: 100vh; min-height: 100dvh; padding-top: 15vh; padding-bottom: 60px; transition: opacity .3s; }
+.pj-say { grid-column: span 3; max-width: 15em; }
+.pj-shot { grid-column: 4 / span 3; }
+.pj-art { display: block; background: #dad3c8; aspect-ratio: 4 / 5.05; overflow: hidden; }
+.pj-art svg { width: 100%; height: 100%; animation: pj-pop .5s var(--ease); }
+@keyframes pj-pop { from { transform: scale(1.07); opacity: .2; } }
+.pj-art :is(path, ellipse, rect, circle) { stroke: #222; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.il-swing { transform-origin: 150px 46px; animation: il-sw 3.4s ease-in-out infinite alternate; }
+@keyframes il-sw { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.il-lid { animation: il-lid 2.6s ease-in-out infinite alternate; }
+@keyframes il-lid { to { transform: translate(5px, -24px) rotate(3deg); } }
+.il-blink { transform-origin: 0 158px; animation: il-bl 3.6s infinite; }
+@keyframes il-bl { 0%, 91%, 100% { transform: none; } 95% { transform: scaleY(.08); } }
+.pj-names { grid-column: 7 / -1; padding-left: 10px; }
+.pj-names li a { display: flex; align-items: baseline; flex-wrap: wrap; font-size: clamp(34px, 3.75vw, 64px); line-height: 1.06; letter-spacing: -.045em; color: #85857e; transition: color .2s, transform .45s var(--ease); }
+.pj-names i { width: .42em; height: .42em; margin: 0 0 0 -.42em; transform: scale(0) rotate(-120deg); transition: .45s var(--ease); align-self: center; }
+.pj-names .pj-on { color: var(--ink); }
+.pj-names .pj-on i { transform: none; margin: 0 .24em 0 0; }
+.pj-names .pj-near { transform: translateX(7px); }
+.pj-names em { font-size: .4em; margin-left: .6em; opacity: 0; transform: translateX(-12px); transition: .35s; letter-spacing: 0; }
+.pj-names .pj-on em { opacity: 1; transform: none; }
+.pj-names .pj-open { margin-top: 52px; width: 47%; min-width: 210px; }
+/* keluar: teks naik, gambar tetap untuk diteruskan ke halaman detail */
+.pj-out :is(.pj-say, .pj-names, .sh-meta) { opacity: 0; transform: translateY(-14px); transition: .3s cubic-bezier(.6, 0, .9, .4); animation: none; }
+
+.pj-case { padding-top: 0; }
+.pj-fix { position: sticky; top: 0; height: 100vh; height: 100dvh; margin-bottom: -100vh; margin-bottom: -100dvh; z-index: 2; pointer-events: none; padding: 84px 0 0; align-content: start; }
+.pj-fix a, .pj-fix .sh-wi { pointer-events: auto; }
+.pj-all { grid-column: span 3; align-self: start; border-top: 1px solid var(--ink); padding-top: 10px; display: flex; justify-content: space-between; margin-right: 6px; min-height: 44px; }
+.pj-fix .sh-meta { grid-column: 7 / span 3; margin: 0; padding-left: 10px; align-content: start; grid-template-columns: 88px 1fr; }
+.pj-fix .sh-meta a { text-decoration: underline; text-underline-offset: 4px; }
+.pj-no { grid-column: 1 / -1; margin-bottom: 10px; }
+.pj-txts { grid-column: 10 / -1; position: relative; font-size: 20px; line-height: 1.35; }
+.pj-blk { position: absolute; inset: 0 0 auto; visibility: hidden; }
+.pj-blk .sh-wi { animation: none; }
+.pj-blk.pj-on { visibility: visible; }
+.pj-blk.pj-on .sh-wi { animation: sh-up .6s var(--ease) both; animation-delay: calc(var(--d) * 9ms); }
+.pj-blk .sh-lab { margin-bottom: 8px; }
+.pj-title { position: absolute; left: calc(50% + 18px); bottom: 20px; font-size: clamp(64px, 9vw, 150px); line-height: .9; letter-spacing: -.06em; cursor: default; }
+.pj-chain { margin-left: calc((100% + 16px) / 4); width: calc((100% + 16px) / 4 - 16px); padding: 88px 0 34vh; position: relative; }
+.pj-lk { position: relative; transform-origin: 50% -30px; will-change: transform; }
+.pj-lk + .pj-lk { margin-top: 34px; }
+.pj-lk + .pj-lk::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 34px; border-left: 1px solid var(--ink); }
+.pj-lk + .pj-lk::after { content: ""; position: absolute; left: calc(50% - 3px); top: -9px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.pj-lk img, .pj-erd { display: block; width: 100%; height: auto; border: 7px solid #e3e2da; background: #fff; }
+.pj-lk.pj-nx { margin-top: 60px; display: flex; justify-content: center; }
+.pj-lk.pj-nx::before { height: 60px; }
+.pj-nx a { width: 88px; height: 88px; display: block; }
+.pj-nx span { position: absolute; right: calc(50% + 60px); top: 22px; text-align: right; white-space: nowrap; font-size: 24px; letter-spacing: -.03em; line-height: 1.2; }
+.pj-nx small { display: block; font-size: 14px; letter-spacing: 0; color: var(--mute); }
+
+.pj-study { background: var(--paper); z-index: 3; padding-top: 40px; padding-bottom: 70px; font-size: 17px; line-height: 1.5; }
+.pj-h2 { font-size: clamp(38px, 5.6vw, 104px); line-height: 1; letter-spacing: -.055em; margin: 0 0 26px -.03em; }
+.pj-row { border-top: 1px solid var(--line); padding: 22px 0 34px; }
+.pj-row > .sh-lab { grid-column: span 3; }
+.pj-row > div { grid-column: 4 / span 8; max-width: 46em; }
+.pj-row div h3 { font-size: 22px; line-height: 1.2; letter-spacing: -.03em; margin-bottom: 6px; }
+.pj-part + .pj-part { margin-top: 34px; }
+.pj-part .sh-ul { margin-top: 14px; }
+.pj-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 26px 32px; }
+
+@media (max-width: 820px) {
+  .pj-say, .pj-shot, .pj-names { grid-column: 1 / -1; }
+  .pj-list { padding-top: 92px; }
+  .pj-names { padding: 0; margin-top: 28px; }
+  .pj-names .pj-open { margin-top: 18px; }
+  .pj-shot { order: 3; margin-top: 24px; max-width: 420px; width: 100%; }
+  .pj-art { aspect-ratio: 1; }
+  .pj-fix { position: static; height: auto; margin: 0; pointer-events: auto; row-gap: 26px; }
+  .pj-all { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+  .pj-title { position: static; grid-column: 1 / -1; grid-row: 2; font-size: clamp(60px, 19vw, 120px); }
+  .pj-fix .sh-meta { grid-column: 1 / -1; padding: 0; }
+  .pj-txts { grid-column: 1 / -1; }
+  .pj-blk { position: static; visibility: visible; margin-bottom: 24px; }
+  .pj-chain { margin: 0 auto; width: 78%; max-width: 420px; padding: 10px 0 60px; }
+  .pj-nx span { right: calc(50% + 56px); font-size: 20px; }
+  .pj-row > .sh-lab, .pj-row > div { grid-column: 1 / -1; }
+  .pj-row > .sh-lab { margin-bottom: 8px; }
+}
