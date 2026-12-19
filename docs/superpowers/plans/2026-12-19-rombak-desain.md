@@ -51,12 +51,12 @@
 - `pageInfo(pathname): {key, title: [id, en], no, bg, fg, parent}`
 - `<Split text={string} accent? />` untuk teks yang naik per kata
 
-- [ ] Tulis tes: `hash` selalu 0 sampai 1 dan tetap untuk input sama; `nextOrder` memindahkan minimal 3 dari 4 dalam 200 percobaan; aliran padam kurang dari 2 detik setelah cap terakhir; `wipeClock(5000, false) === 780`; `pageInfo('/projects/gegares').parent === '/projects'`; alamat tidak dikenal tidak error.
-- [ ] Jalankan `npm test`, pastikan gagal.
-- [ ] Bangun modul dan kerangkanya, pindahkan perilaku dari mockup.
-- [ ] `npm test`, `npx tsc --noEmit`, dan `npm run build` lolos.
-- [ ] Tes browser: semua alamat terbuka, menu, transisi, Ctrl+klik, klik ganda cepat, Back, 320 sampai 1920 px, reduced motion.
-- [ ] Commit `feat: add redesigned site shell`.
+- [x] Tulis tes: `hash` selalu 0 sampai 1 dan tetap untuk input sama; `nextOrder` memindahkan minimal 3 dari 4 dalam 200 percobaan; aliran padam kurang dari 2 detik setelah cap terakhir; `wipeClock(5000, false) === 780`; `pageInfo('/projects/gegares').parent === '/projects'`; alamat tidak dikenal tidak error.
+- [x] Jalankan `npm test`, pastikan gagal.
+- [x] Bangun modul dan kerangkanya, pindahkan perilaku dari mockup.
+- [x] `npm test`, `npx tsc --noEmit`, dan `npm run build` lolos.
+- [x] Tes browser: semua alamat terbuka, menu, transisi, Ctrl+klik, klik ganda cepat, Back, 320 sampai 1920 px, reduced motion.
+- [x] Commit `feat: add redesigned site shell`.
 
 ### Task 2: Beranda
 

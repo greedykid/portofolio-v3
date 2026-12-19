@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
-import { ThemeProvider } from '@/common/context/ThemeContext';
+import { Instrument_Serif } from 'next/font/google';
 import { LanguageProvider } from '@/common/context/LanguageContext';
-import Layout from '@/common/components/layouts';
+import Shell from '@/common/components/shell/Shell';
 import { SITE, PROFILE, SOCIAL_MEDIA } from '@/common/constant/data';
 import './globals.css';
+import './shell.css';
+
+const serif = Instrument_Serif({ weight: '400', style: 'italic', subsets: ['latin'], variable: '--font-serif' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -100,7 +103,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" className={`light ${serif.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -108,11 +111,9 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <ThemeProvider>
-          <LanguageProvider>
-            <Layout>{children}</Layout>
-          </LanguageProvider>
-        </ThemeProvider>
+        <LanguageProvider>
+          <Shell>{children}</Shell>
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -31,7 +31,7 @@ export default function StatsPage() {
   const { locale } = useLanguage();
   const [githubStats, setGithubStats] = useState<GitHubStats | null>(null);
   const [siteStats, setSiteStats] = useState<SiteDailyStats[]>([]);
-  const [clientInfo, setClientInfo] = useState<ClientEnvironment>(() => detectClientEnvironment());
+  const [clientInfo, setClientInfo] = useState<ClientEnvironment | null>(null);
   const [loading, setLoading] = useState(true);
   const [statsError, setStatsError] = useState(false);
 
@@ -91,7 +91,7 @@ export default function StatsPage() {
           </p>
         </div>
 
-        {clientInfo.device !== 'Unknown' && (
+        {clientInfo && clientInfo.device !== 'Unknown' && (
           <div className="mb-8 rounded-2xl border border-indigo-200 dark:border-indigo-500/20 bg-indigo-50/50 dark:bg-[#121624] px-4 py-3 text-xs text-neutral-700 dark:text-neutral-300 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 font-medium">
               <FiActivity className="text-primary h-4 w-4" />

@@ -2,8 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import {
-  FiSun,
-  FiMoon,
   FiGlobe,
   FiCalendar,
   FiCoffee,
@@ -17,12 +15,10 @@ import {
 } from 'react-icons/fi';
 import { SOCIAL } from '@/common/constant/social';
 import { PROFILE } from '@/common/constant/data';
-import { useTheme } from '@/common/context/ThemeContext';
 import { useLanguage } from '@/common/context/LanguageContext';
 import { BsQrCode } from 'react-icons/bs';
 
 export default function LinksPage() {
-  const { theme, toggleTheme } = useTheme();
   const { locale } = useLanguage();
   const [showQrModal, setShowQrModal] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -113,27 +109,7 @@ export default function LinksPage() {
     <div className="w-full py-6 md:py-10 flex items-center justify-center px-4">
       <div className="w-full max-w-[480px] rounded-3xl border-2 border-neutral-300/80 dark:border-white/15 bg-white dark:bg-[#0e1117] shadow-[8px_8px_0px_0px_rgba(99,102,241,0.25)] dark:shadow-[8px_8px_0px_0px_rgba(99,102,241,0.35)] overflow-hidden">
         {/* Top Banner Gradient & Action Buttons */}
-        <div className="relative h-36 md:h-40 w-full bg-gradient-to-br from-teal-800/40 via-indigo-900/60 to-slate-900 p-4 flex items-start justify-between">
-          <button
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? 'Mode Gelap' : 'Mode Terang'}
-            title={
-              theme === 'dark'
-                ? locale === 'id'
-                  ? 'Mode Gelap (Klik untuk beralih ke Mode Terang)'
-                  : 'Dark Mode (Click to switch to Light)'
-                : locale === 'id'
-                ? 'Mode Terang (Klik untuk beralih ke Mode Gelap)'
-                : 'Light Mode (Click to switch to Dark)'
-            }
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-black/40 backdrop-blur-md border border-white/10 hover:bg-black/60 hover:scale-110 active:scale-95 transition-all cursor-pointer shadow-sm"
-          >
-            {theme === 'dark' ? (
-              <FiMoon className="h-4 w-4 text-indigo-400" />
-            ) : (
-              <FiSun className="h-4 w-4 text-amber-400" />
-            )}
-          </button>
+        <div className="relative h-36 md:h-40 w-full bg-gradient-to-br from-teal-800/40 via-indigo-900/60 to-slate-900 p-4 flex items-start justify-end">
           <button
             onClick={() => setShowQrModal(true)}
             aria-label="Share QR code"

@@ -1,6 +1,6 @@
 # Rencana perombakan desain portofolio
 
-Status: mockup disetujui Rizki pada 19 Desember 2026. Rencana ini menunggu persetujuan. Belum ada kode situs yang diubah.
+Status: mockup dan rencana disetujui Rizki pada 19 Desember 2026. Pengerjaan berjalan di branch `rombak-desain`.
 
 - Mockup yang disetujui: https://claude.ai/artifact/8viCyieQsBPLCqN5Eywo4A (versi `1797683276-b5df`)
 - Referensi gaya: https://kenyzachelin.com/en
