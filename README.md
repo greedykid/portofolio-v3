@@ -1,82 +1,47 @@
-# Portofolio V3
+# Portofolio Rizki Arbiansyah
 
-Portofolio website bertenaga **Next.js 15**, **TypeScript**, dan **Tailwind CSS** dengan desain **neo-brutalism** — mengambil referensi dari [aulianza.com](https://aulianza.com/id).
+Website pribadi berisi proyek, tulisan, dan buku tamu, dalam bahasa Indonesia dan Inggris. Bisa dibuka di [rizkiarbiansyah.vercel.app](https://rizkiarbiansyah.vercel.app).
 
-![Design](public/og-image.svg)
+![Tampilan Beranda](public/images/projects/portofolio-1.jpg)
 
-## ✨ Fitur
+## Isinya
 
-- 🎨 **Neo-brutalism design** — border tebal, hard shadow, palet indigo → ungu
-- 🌙 **Dark / Light mode** dengan toggle
-- 📝 **Blog** dengan MDX dan remark rendering
-- 💼 **Halaman detail proyek** dengan SEO metadata dinamis
-- 📱 **Fully responsive** — hamburger menu di mobile
-- 📊 **GitHub stats** & skill section
-- 📬 **Contact form** via FormSubmit
-- 🔍 **SEO** — sitemap, robots.txt, OpenGraph, JSON-LD-ready
+- Beranda dengan kartu lanyard yang bisa ditarik dan bentuk yang jatuh di atas huruf
+- Cerita tiap proyek, sertifikat dengan pratinjau, dan meja kerja
+- Blog dari berkas Markdown di `content/blog`, lengkap dengan daftar isi dan gambar pratinjau
+- Buku tamu dan statistik kunjungan di Firestore
+- Form kontak lewat FormSubmit
 
-## 🛠️ Tech Stack
+## Dibuat dengan
 
-- **Framework:** [Next.js 15](https://nextjs.org) + React 18
-- **Bahasa:** TypeScript
-- **Styling:** Tailwind CSS 3 + Custom neo-brutalism shadow
-- **Icons:** react-icons
-- **Content:** MDX via gray-matter + remark
-- **Font:** Brakle (display) & Onest (body)
+Next.js 15, React 18, TypeScript, Tailwind CSS 3, Firebase, gray-matter, dan remark. Semua animasi ditulis sendiri tanpa library.
 
-## 🚀 Cara Menjalankan
+## Menjalankan
 
 ```bash
-# Install dependencies
 npm install
-
-# Development
 npm run dev
-
-# Build production
-npm run build
-
-# Jalankan production build
-npm start
 ```
 
-## 📁 Struktur Folder
+Buku tamu dan statistik butuh env `NEXT_PUBLIC_FIREBASE_*`. Tanpa itu, halaman lain tetap jalan.
+
+```bash
+npm test        # tes hitungan animasi dan data
+npm run build   # build produksi
+```
+
+## Struktur
 
 ```
 src/
-├── app/                    # Routes & halaman
-│   ├── about/
-│   ├── blog/[slug]/
-│   ├── projects/[slug]/
-│   ├── contact/
-│   └── layout.tsx          # Root layout
+├── app/                  # alamat halaman, metadata, dan CSS tiap halaman
 ├── common/
-│   ├── components/         # Sidebar, layouts, elemen UI
-│   ├── constant/           # Data (profil, proyek, pengalaman)
-│   ├── context/            # ThemeContext
-│   └── libs/               # blog.ts, github.ts, projects.ts
-├── modules/                # Komponen per-fitur (home, blog, stats, dll)
-└── lib/                    # utils
-content/
-└── blog/                   # Artikel MDX
-public/
-├── fonts/                  # Brakle & Onest fonts
-└── images/                 # Gambar proyek
+│   ├── components/shell/ # header, menu, transisi halaman, jejak kursor
+│   ├── constant/         # isi situs: proyek, keahlian, sertifikat, meja kerja
+│   ├── context/          # pilihan bahasa
+│   └── libs/             # blog, Firebase, statistik, gambar pratinjau
+├── modules/              # komponen tiap halaman
+└── motion/               # hitungan animasi tanpa React, bisa dites
+content/blog/             # tulisan dalam Markdown
+firestore.rules           # aturan akses database
 ```
-
-## 📝 Kustomisasi
-
-Semua data konten (profil, proyek, pengalaman, sertifikasi, skill) ada di:
-
-- `src/common/constant/data.ts` — profil & info situs
-- `src/common/constant/projects.ts` — proyek
-- `src/common/constant/experience.ts` — pengalaman & edukasi
-- `src/common/constant/services.ts` — layanan & skill
-
-Artikel blog ditulis di `content/blog/*.mdx`.
-
-## 🧑‍💻 Author
-
-**Rizki Arbiansyah** — Web Developer & IT Support
-
-© 2026 Rizki Arbiansyah
