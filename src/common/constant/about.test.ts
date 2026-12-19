@@ -2,12 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { PROJECT_NAMES } from './nav.ts';
-import { TECH } from './tech.ts';
+import { TECH, TECH_GROUPS } from './tech.ts';
 import { GEAR } from './setup.ts';
 import { CERTIFICATES } from './certificates.ts';
 
 test('setiap teknologi menunjuk proyek yang ada', () => {
-  assert.equal(TECH.length, 9);
+  assert.deepEqual(TECH_GROUPS.map((g) => g.items.length), [12, 6, 7]);
+  assert.equal(new Set(TECH.map((t) => t.name)).size, 25);
+  for (const t of TECH) {
+    assert.ok(existsSync(`public/images/tech/${t.logo}`), `logo ${t.name}`);
+    assert.ok(t.note[0] && t.note[1], `penjelasan ${t.name}`);
+  }
   for (const t of TECH) for (const id of t.projects) assert.ok(PROJECT_NAMES[id], `${t.name}: ${id}`);
 });
 

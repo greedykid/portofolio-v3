@@ -40,7 +40,7 @@ export default function About({ year }: { year: number }) {
         </div>
         <div className="ab-say" aria-live="polite">
           <p className="sh-lab">{skill ? `(${hot! + 1}/${SKILLS.length}) ${skill.name[l]}` : t('(Sedikit tentang saya)', '(A bit about me)')}</p>
-          <p key={`${hot}${locale}`} className={skill ? 'ab-big' : undefined} style={{ '--t': skill?.tint ?? 'inherit' } as CSSProperties}>
+          <p key={`${hot}${locale}`} style={{ '--t': skill?.tint ?? 'inherit' } as CSSProperties}>
             <Split text={skill ? skill.note[l] : ABOUT_ME[l]} />
           </p>
         </div>
