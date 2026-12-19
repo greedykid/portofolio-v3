@@ -109,8 +109,8 @@
 
 **Files:** Modify `src/app/{stats,links,tools,behind-the-scenes}/page.tsx`, `src/app/{loading,not-found}.tsx`, `src/app/opengraph-image.tsx`.
 
-- [ ] Warna dan font baru, fungsi sama. Isi `behind-the-scenes` ditulis ulang sesuai situs baru.
-- [ ] Commit `feat: restyle remaining pages`.
+- [x] Warna dan font baru, fungsi sama. Isi `behind-the-scenes` ditulis ulang sesuai situs baru.
+- [x] Commit `feat: restyle remaining pages`.
 
 ### Task 8: Pembersihan dan uji akhir
 
