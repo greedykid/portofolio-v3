@@ -7,7 +7,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/common/libs/firebase';
-import { addVisit, type DayStats } from '@/common/libs/visits';
+import { addVisit, inOrder, type DayStats } from '@/common/libs/visits';
 
 export interface GitHubStats {
   publicRepos: number;
@@ -99,6 +99,9 @@ function isFirstVisitToday(storage: Storage, key: string, day: string): boolean 
   return storage.getItem(key) !== day;
 }
 
+// penanda pengunjung baru disimpan setelah catatannya masuk, jadi catatan berikutnya harus menunggu
+const queue = inOrder();
+
 export async function trackPageView(pathname: string): Promise<void> {
   if (!isFirebaseConfigured || typeof window === 'undefined') return;
 
@@ -112,28 +115,30 @@ export async function trackPageView(pathname: string): Promise<void> {
     }
     sessionStorage.setItem(LAST_VIEW_KEY, `${path}|${now}`);
 
-    const day = getDayKey();
-    const isNewVisitor = isFirstVisitToday(localStorage, VISITOR_DAY_KEY, day);
-    const isNewSession = isFirstVisitToday(sessionStorage, SESSION_DAY_KEY, day);
-    const environment = detectClientEnvironment();
-    const statsRef = doc(db, 'site_stats', day);
+    await queue(async () => {
+      const day = getDayKey();
+      const isNewVisitor = isFirstVisitToday(localStorage, VISITOR_DAY_KEY, day);
+      const isNewSession = isFirstVisitToday(sessionStorage, SESSION_DAY_KEY, day);
+      const environment = detectClientEnvironment();
+      const statsRef = doc(db, 'site_stats', day);
 
-    await runTransaction(db, async (transaction) => {
-      const snapshot = await transaction.get(statsRef);
-      const next = addVisit(snapshot.exists() ? (snapshot.data() as Partial<DayStats>) : null, {
-        day,
-        path,
-        browser: environment.browser,
-        device: environment.device,
-        os: environment.os,
-        newVisitor: isNewVisitor,
-        newSession: isNewSession,
+      await runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(statsRef);
+        const next = addVisit(snapshot.exists() ? (snapshot.data() as Partial<DayStats>) : null, {
+          day,
+          path,
+          browser: environment.browser,
+          device: environment.device,
+          os: environment.os,
+          newVisitor: isNewVisitor,
+          newSession: isNewSession,
+        });
+        transaction.set(statsRef, { ...next, updatedAt: serverTimestamp() });
       });
-      transaction.set(statsRef, { ...next, updatedAt: serverTimestamp() });
-    });
 
-    localStorage.setItem(VISITOR_DAY_KEY, day);
-    sessionStorage.setItem(SESSION_DAY_KEY, day);
+      localStorage.setItem(VISITOR_DAY_KEY, day);
+      sessionStorage.setItem(SESSION_DAY_KEY, day);
+    });
   } catch {
     // Analytics failures must never block navigation.
   }
@@ -186,13 +191,17 @@ function normalizeStats(id: string, value: Record<string, unknown>): SiteDailySt
 
 export function subscribeToSiteStats(onData: (rows: SiteDailyStats[]) => void, onError: () => void): Unsubscribe {
   if (!isFirebaseConfigured) {
-    onData([]);
+    onError();
     return () => undefined;
   }
 
   return onSnapshot(
     collection(db, 'site_stats'),
-    (snapshot) => onData(snapshot.docs.map((item) => normalizeStats(item.id, item.data())).sort((a, b) => a.date.localeCompare(b.date))),
+    (snapshot) => {
+      // kosong dari cache berarti servernya belum terjangkau, bukan belum ada kunjungan
+      if (snapshot.empty && snapshot.metadata.fromCache) return onError();
+      onData(snapshot.docs.map((item) => normalizeStats(item.id, item.data())).sort((a, b) => a.date.localeCompare(b.date)));
+    },
     onError
   );
 }

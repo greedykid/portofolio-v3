@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addVisit } from './visits.ts';
+import { addVisit, inOrder } from './visits.ts';
 
 const visit = { day: '2026-12-19', path: '/blog/a.b', browser: 'Chrome', device: 'Desktop', os: 'Linux', newVisitor: true, newSession: true };
 
@@ -27,4 +27,24 @@ test('catatan lama yang tidak lengkap tetap bisa ditambah', () => {
   assert.equal(day.pageviews, 5);
   assert.equal(day.visitors, 1);
   assert.deepEqual(day.pages, { '/blog/a.b': 1 });
+});
+
+test('halaman kedua yang dibuka saat catatan pertama belum selesai tidak dihitung pengunjung baru', async () => {
+  const queue = inOrder();
+  let known = false;
+  const seen: boolean[] = [];
+  const job = async () => {
+    const isNew = !known;
+    await new Promise((r) => setTimeout(r, 5));
+    known = true;
+    seen.push(isNew);
+  };
+  await Promise.all([queue(job), queue(job)]);
+  assert.deepEqual(seen, [true, false]);
+});
+
+test('satu catatan yang gagal tidak menghentikan catatan berikutnya', async () => {
+  const queue = inOrder();
+  await assert.rejects(queue(() => Promise.reject(new Error('putus'))));
+  assert.equal(await queue(async () => 7), 7);
 });

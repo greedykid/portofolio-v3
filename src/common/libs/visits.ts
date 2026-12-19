@@ -32,3 +32,13 @@ export const addVisit = (old: Partial<DayStats> | null, v: Visit): DayStats => (
   devices: plus(old?.devices, v.device),
   operatingSystems: plus(old?.operatingSystems, v.os),
 });
+
+/** Menjalankan pekerjaan satu per satu. Yang gagal tidak menghentikan yang berikutnya. */
+export const inOrder = () => {
+  let last: Promise<unknown> = Promise.resolve();
+  return <T>(job: () => Promise<T>): Promise<T> => {
+    const run = last.then(job, job);
+    last = run;
+    return run;
+  };
+};

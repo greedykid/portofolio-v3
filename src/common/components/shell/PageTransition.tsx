@@ -60,17 +60,21 @@ export default function PageTransition({ onCovered }: { onCovered: () => void })
 
       const t0 = performance.now();
       let pushed = false;
+      let from = '';
+      let ready = false;
       let shift = 0;
       let dest = url;
       const frame = (now: number) => {
         const real = Math.max(0, now - t0);
-        const ready = pushed && live.current.pathname === dest.pathname;
+        // sekali sampai tetap sampai, walau pengunjung langsung menekan Back atau tautan lain
+        ready ||= pushed && (live.current.pathname !== from || from === dest.pathname);
         let q = wipeClock(real - shift, ready || real > GIVE_UP);
         // selama menunggu, waktu dibekukan supaya pembukaannya tetap mulus
         if (!ready && real <= GIVE_UP) shift = Math.max(shift, real - WIPE.HOLD);
         q = Math.max(0, q);
         if (!pushed && q >= WIPE.MID) {
           pushed = true;
+          from = live.current.pathname;
           if (next) dest = next;
           next = null;
           live.current.onCovered();

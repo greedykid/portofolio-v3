@@ -58,6 +58,8 @@ export default function Shell({ children }: { children: ReactNode }) {
     s.dataset.path = pathname;
     if (first.current) {
       first.current = false;
+      // badan halaman tidak bisa digulir, jadi tanpa fokus di sini Space dan PageDown tidak jalan
+      if (document.activeElement === document.body) s.focus({ preventScroll: true });
       return;
     }
     setOpen(false);

@@ -17,7 +17,8 @@ export default function ProjectList({ projects }: { projects: { id: string; card
   const router = useRouter();
   const [at, setAt] = useState(0);
   const [out, setOut] = useState(false);
-  const tapped = useRef('');
+  // gambar proyek pertama sudah tampil, jadi sentuhan pertamanya langsung membuka
+  const tapped = useRef(projects[0].id);
   const frame = useRef<HTMLAnchorElement>(null);
   const timer = useRef(0);
   const { id, card } = projects[at];

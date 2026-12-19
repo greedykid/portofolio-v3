@@ -15,6 +15,10 @@ export default function Home({ year }: { year: number }) {
   const { locale } = useLanguage();
   const t = (id: string, en: string) => (locale === 'id' ? id : en);
   const [intro, setIntro] = useState(false);
+  const done = () => {
+    setIntro(false);
+    if (document.activeElement === document.body) document.getElementById('scroll')?.focus({ preventScroll: true });
+  };
   const [live, setLive] = useState(false);
   const [toys, setToys] = useState(0);
 
@@ -60,7 +64,7 @@ export default function Home({ year }: { year: number }) {
         </div>
       </div>
       <Lanyard live={live} />
-      {intro && <Intro onReveal={() => setLive(true)} onDone={() => setIntro(false)} />}
+      {intro && <Intro onReveal={() => setLive(true)} onDone={done} />}
     </section>
   );
 }

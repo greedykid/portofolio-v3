@@ -22,7 +22,9 @@ export default function ContactForm() {
     setState('sending');
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-      if (!res.ok) throw new Error(String(res.status));
+      // FormSubmit bisa menjawab 200 tapi menolak pesannya
+      const answer = await res.json().catch(() => null);
+      if (!res.ok || String(answer?.success) === 'false') throw new Error(String(res.status));
       form.reset();
       setState('sent');
     } catch {

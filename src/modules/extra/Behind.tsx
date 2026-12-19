@@ -9,8 +9,8 @@ const PARTS: { mark: string; title: Pair; text: Pair }[] = [
     mark: 's0',
     title: ['Dibangun dengan Next.js dan TypeScript', 'Built with Next.js and TypeScript'],
     text: [
-      'Isi setiap halaman sudah jadi di server, jadi cepat terbuka dan tetap terbaca walau JavaScript-nya mati.',
-      'Every page is ready on the server, so it opens fast and stays readable even with JavaScript switched off.',
+      'Halamannya sudah jadi sejak di server, jadi cepat terbuka. Proyek dan tulisan tetap terbaca walau JavaScript-nya mati.',
+      'Pages are ready on the server, so they open fast. Projects and posts stay readable even with JavaScript switched off.',
     ],
   },
   {
@@ -41,8 +41,8 @@ const PARTS: { mark: string; title: Pair; text: Pair }[] = [
     mark: 's0',
     title: ['Semua animasi ditulis sendiri', 'Every animation is hand-written'],
     text: [
-      'Tidak ada library animasi. Hitungannya dipisah dari tampilan supaya bisa diuji, dan berhenti begitu tidak ada yang bergerak.',
-      'There’s no animation library. The maths is kept apart from the visuals so it can be tested, and it stops once nothing is moving.',
+      'Tidak ada library animasi. Hitungannya dipisah dari tampilan supaya bisa diuji, dan jejak kursor serta bentuknya berhenti begitu sudah diam.',
+      'There’s no animation library. The maths is kept apart from the visuals so it can be tested, and the cursor trail and shapes stop once they settle.',
     ],
   },
   {

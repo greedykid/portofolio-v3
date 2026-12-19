@@ -261,7 +261,7 @@ export const PROJECTS: Project[] = [
         'Entity Relationship Diagram (ERD): Diagram relasi entitas tabel Users, Products, Categories, Orders, dan Order_Items.',
       ],
       learnings: [
-        'Memperdalam pemahaman perancangan sistem informasi berskala penuh dari tahap analisis kebutuhan hingga deployment aktif.',
+        'Memperdalam pemahaman perancangan sistem informasi berskala penuh dari tahap analisis kebutuhan hingga deployment.',
         'Menguasai optimasi query relasional MySQL dan penanganan transaksi database simultan.',
         'Meningkatkan efisiensi arsitektur MVC Laravel dan pembuatan antarmuka modern yang cepat dan aksesibel.',
       ],
@@ -332,7 +332,7 @@ export const PROJECTS: Project[] = [
             'Tali lanyard, bentuk yang jatuh, jejak kursor, dan transisi halaman dihitung sendiri tanpa library animasi.',
           points: [
             'Hitungan fisika dipisah dari tampilannya supaya bisa diuji otomatis.',
-            'Animasi berhenti saat tidak ada yang bergerak, supaya hemat baterai.',
+            'Jejak kursor dan bentuk yang jatuh berhenti dihitung begitu diam, supaya hemat baterai.',
             'Semua animasi mati kalau perangkat meminta gerak dikurangi.',
           ],
         },
