@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useLanguage } from '@/common/context/LanguageContext';
 import Big from '@/common/components/shell/Big';
+import { focusPage } from '@/common/components/shell/focusPage';
 import Split from '@/common/components/shell/Split';
 import Lanyard from './Lanyard';
 import Toys from './Toys';
@@ -17,7 +18,7 @@ export default function Home({ year }: { year: number }) {
   const [intro, setIntro] = useState(false);
   const done = () => {
     setIntro(false);
-    if (document.activeElement === document.body) document.getElementById('scroll')?.focus({ preventScroll: true });
+    if (document.activeElement === document.body) focusPage();
   };
   const [live, setLive] = useState(false);
   const [toys, setToys] = useState(0);

@@ -42,7 +42,7 @@ export default function Stats() {
   const num = (n: number) => n.toLocaleString(en ? 'en-US' : 'id-ID');
   const [rows, setRows] = useState<SiteDailyStats[]>([]);
   const [load, setLoad] = useState<'wait' | 'ok' | 'fail'>('wait');
-  const [github, setGithub] = useState<GitHubStats | null>(null);
+  const [github, setGithub] = useState<GitHubStats | null | undefined>(undefined);
   const [me, setMe] = useState<ClientEnvironment | null>(null);
 
   useEffect(() => {
@@ -126,7 +126,11 @@ export default function Stats() {
               <dd>{new Date(github.createdAt).getFullYear()}</dd>
             </dl>
           ) : (
-            <p className="sh-mute ex-none">{t('Profil GitHub belum bisa dimuat.', 'The GitHub profile isn’t available right now.')}</p>
+            <p className="sh-mute ex-none">
+              {github === undefined
+                ? t('Mengambil profilnya...', 'Fetching the profile...')
+                : t('Profil GitHub belum bisa dimuat.', 'The GitHub profile isn’t available right now.')}
+            </p>
           )}
           <p>
             <a className="sh-go" href="https://github.com/greedykid">

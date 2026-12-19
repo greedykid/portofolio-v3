@@ -42,3 +42,22 @@ export const inOrder = () => {
     return run;
   };
 };
+
+const wib = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+/** Tanggal menurut WIB, misalnya 2026-12-19. */
+export const dayKey = (now = new Date()) => {
+  const p = Object.fromEntries(wib.formatToParts(now).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+};
+
+/** Browser, sistem, dan jenis perangkat. `touch` membedakan iPad dari Mac, karena user agent-nya sama. */
+export function readAgent(ua: string, touch = 0) {
+  const has = (r: RegExp) => r.test(ua);
+  const ipad = has(/ipad/i) || (has(/macintosh/i) && touch > 1);
+  const browser = has(/edg/i) ? 'Edge' : has(/firefox|fxios/i) ? 'Firefox' : has(/opr\//i) ? 'Opera' : has(/chrome|crios/i) ? 'Chrome' : has(/safari/i) ? 'Safari' : 'Other browser';
+  // iOS lebih dulu, karena user agent iPhone juga menyebut "like Mac OS X"
+  const os = ipad || has(/iphone|ipod/i) ? 'iOS' : has(/windows nt/i) ? 'Windows' : has(/macintosh|mac os x/i) ? 'macOS' : has(/android/i) ? 'Android' : has(/linux/i) ? 'Linux' : 'Other OS';
+  const device = ipad || has(/tablet/i) ? 'Tablet' : has(/mobile/i) ? 'Mobile' : 'Desktop';
+  return { browser, os, device };
+}

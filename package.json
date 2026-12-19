@@ -10,7 +10,6 @@
     "test": "node --test \"src/**/*.test.ts\""
   },
   "dependencies": {
-    "@vercel/analytics": "^1.4.1",
     "firebase": "^12.18.0",
     "gray-matter": "^4.0.3",
     "next": "15.5.31",

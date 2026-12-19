@@ -33,8 +33,14 @@ export default function Menu() {
     if (!open) return;
     close.current?.focus({ preventScroll: true });
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const outside = (e: MouseEvent) => !(e.target as Element).closest('.sh-menu') && setOpen(false);
     window.addEventListener('keydown', esc);
-    return () => window.removeEventListener('keydown', esc);
+    // capture: klik yang membuka menu sudah lewat tahap ini, jadi tidak langsung menutupnya lagi
+    window.addEventListener('click', outside, true);
+    return () => {
+      window.removeEventListener('keydown', esc);
+      window.removeEventListener('click', outside, true);
+    };
   }, [open, setOpen]);
 
   return (

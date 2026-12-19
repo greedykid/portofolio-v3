@@ -49,7 +49,7 @@ export function pageInfo(pathname: string): PageInfo {
   const top = NAV[i];
   const item = projectIds.indexOf(path.replace('/projects/', ''));
   return {
-    title: sub?.title ?? PROJECT_NAMES[projectIds[item]] ?? top.title,
+    title: sub?.title ?? PROJECT_NAMES[projectIds[item]] ?? (parent === '/' && path !== '/' ? ['Nyasar', 'Lost'] : top.title),
     no: `0${(item < 0 ? i : item) + 1}`,
     bg: top.bg,
     fg: top.fg,

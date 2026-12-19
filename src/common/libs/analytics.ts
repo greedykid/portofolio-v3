@@ -7,7 +7,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/common/libs/firebase';
-import { addVisit, inOrder, type DayStats } from '@/common/libs/visits';
+import { addVisit, dayKey, inOrder, readAgent, type DayStats } from '@/common/libs/visits';
 
 export interface GitHubStats {
   publicRepos: number;
@@ -49,29 +49,8 @@ export function detectClientEnvironment(): ClientEnvironment {
     return { browser: 'Unknown', os: 'Unknown', device: 'Unknown', timezone: 'Unknown', screen: 'Unknown' };
   }
 
-  const ua = navigator.userAgent;
-  let browser = 'Other browser';
-  if (/edg/i.test(ua)) browser = 'Edge';
-  else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
-  else if (/safari/i.test(ua) && !/chrome/i.test(ua)) browser = 'Safari';
-  else if (/opr\//i.test(ua)) browser = 'Opera';
-  else if (/chrome|crios/i.test(ua)) browser = 'Chrome';
-
-  let os = 'Other OS';
-  if (/windows nt/i.test(ua)) os = 'Windows';
-  else if (/macintosh|mac os x/i.test(ua)) os = 'macOS';
-  else if (/android/i.test(ua)) os = 'Android';
-  else if (/iphone|ipad|ipod/i.test(ua)) os = 'iOS';
-  else if (/linux/i.test(ua)) os = 'Linux';
-
-  let device = 'Desktop';
-  if (/tablet|ipad/i.test(ua)) device = 'Tablet';
-  else if (/mobile/i.test(ua)) device = 'Mobile';
-
   return {
-    browser,
-    os,
-    device,
+    ...readAgent(navigator.userAgent, navigator.maxTouchPoints),
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown',
     screen: `${window.screen.width}x${window.screen.height}`,
   };
@@ -89,10 +68,6 @@ function getStorageId(storage: Storage, key: string): string {
     storage.setItem(key, value);
   }
   return value;
-}
-
-function getDayKey(): string {
-  return new Date().toISOString().slice(0, 10);
 }
 
 function isFirstVisitToday(storage: Storage, key: string, day: string): boolean {
@@ -116,7 +91,7 @@ export async function trackPageView(pathname: string): Promise<void> {
     sessionStorage.setItem(LAST_VIEW_KEY, `${path}|${now}`);
 
     await queue(async () => {
-      const day = getDayKey();
+      const day = dayKey();
       const isNewVisitor = isFirstVisitToday(localStorage, VISITOR_DAY_KEY, day);
       const isNewSession = isFirstVisitToday(sessionStorage, SESSION_DAY_KEY, day);
       const environment = detectClientEnvironment();

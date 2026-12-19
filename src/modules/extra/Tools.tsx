@@ -46,6 +46,7 @@ export default function Tools() {
           <input id="ex-find" type="search" value={find} onChange={(e) => setFind(e.target.value)} />
         </div>
       </div>
+      {en && <p className="sh-mute ex-lang">The descriptions below are in Indonesian.</p>}
       <p className="sr-only" role="status">
         {list.length} {t('hasil', 'results')}
       </p>

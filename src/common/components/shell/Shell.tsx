@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/common/context/LanguageContext';
 import AnalyticsTracker from '@/common/components/elements/AnalyticsTracker';
 import { mountTrail } from '@/motion/trail';
+import { focusPage, mountFirstTab } from './focusPage';
 import Header from './Header';
 import Menu from './Menu';
 import PageTransition from './PageTransition';
@@ -27,6 +28,8 @@ export default function Shell({ children }: { children: ReactNode }) {
   isOpen.current = open;
 
   useEffect(() => mountTrail(canvas.current!, page.current!, () => isOpen.current), []);
+
+  useEffect(mountFirstTab, []);
 
   // layout effect: harus lepas sebelum Header mengembalikan fokus ke tombol Menu
   useIsoLayoutEffect(() => {
@@ -59,20 +62,26 @@ export default function Shell({ children }: { children: ReactNode }) {
     if (first.current) {
       first.current = false;
       // badan halaman tidak bisa digulir, jadi tanpa fokus di sini Space dan PageDown tidak jalan
-      if (document.activeElement === document.body) s.focus({ preventScroll: true });
+      if (document.activeElement === document.body) focusPage();
       return;
     }
     setOpen(false);
     if (location.hash && !back) return;
     let raf = 0;
-    const until = performance.now() + 600;
+    // isi dari Firestore bisa telat muncul, jadi dicoba terus sampai pengunjung menggulir sendiri
+    const until = performance.now() + (back ? 5000 : 600);
+    const ac = new AbortController();
+    for (const t of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(t, () => cancelAnimationFrame(raf), { signal: ac.signal, passive: true });
     const go = () => {
       s.scrollTop = top;
       if (Math.abs(s.scrollTop - top) > 1 && performance.now() < until) raf = requestAnimationFrame(go);
     };
     go();
-    s.focus({ preventScroll: true });
-    return () => cancelAnimationFrame(raf);
+    focusPage();
+    return () => {
+      ac.abort();
+      cancelAnimationFrame(raf);
+    };
   }, [pathname]);
 
   // saat layar tertutup warna, menu ditutup tanpa animasi supaya tidak terlihat bergeser lagi
@@ -92,6 +101,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <div className={`sh-root${open ? ' sh-open' : ''}`}>
         <Menu />
         <div ref={page} className="sh-page">
+          <Header />
           <canvas ref={canvas} className="sh-trail" aria-hidden="true" />
           <div ref={scroller} id="scroll" className="sh-scroll" tabIndex={-1}>
             <main className="sh-main">
@@ -99,7 +109,6 @@ export default function Shell({ children }: { children: ReactNode }) {
             </main>
           </div>
           <ScrollMarker scroller={scroller} />
-          <Header />
         </div>
       </div>
       <PageTransition onCovered={onCovered} />

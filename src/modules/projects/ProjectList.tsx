@@ -17,8 +17,6 @@ export default function ProjectList({ projects }: { projects: { id: string; card
   const router = useRouter();
   const [at, setAt] = useState(0);
   const [out, setOut] = useState(false);
-  // gambar proyek pertama sudah tampil, jadi sentuhan pertamanya langsung membuka
-  const tapped = useRef(projects[0].id);
   const frame = useRef<HTMLAnchorElement>(null);
   const timer = useRef(0);
   const { id, card } = projects[at];
@@ -26,15 +24,8 @@ export default function ProjectList({ projects }: { projects: { id: string; card
   useEffect(() => () => clearTimeout(timer.current), []);
 
   // isi halaman keluar dulu, lalu gambarnya terbang ke halaman detail
-  const open = (e: MouseEvent, to: string, isName = false) => {
+  const open = (e: MouseEvent, to: string) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const touch = e.detail > 0 && !window.matchMedia('(hover: hover)').matches;
-    if (isName && touch && tapped.current !== to) {
-      // di layar sentuh, sentuhan pertama menampilkan gambarnya dulu
-      e.preventDefault();
-      tapped.current = to;
-      return;
-    }
     if (isStill()) return;
     e.preventDefault();
     if (out) return;
@@ -78,7 +69,7 @@ export default function ProjectList({ projects }: { projects: { id: string; card
                   onFocus={() => setAt(i)}
                   onClick={(e) => {
                     setAt(i);
-                    open(e, p.id, true);
+                    open(e, p.id);
                   }}
                 >
                   <i className={`sh-${p.card.mark}`} />

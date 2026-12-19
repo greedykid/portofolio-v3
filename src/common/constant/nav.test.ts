@@ -22,6 +22,8 @@ test('setiap menu menemukan dirinya sendiri', () => {
 
 test('alamat asing dan garis miring di akhir tidak error', () => {
   assert.equal(pageInfo('/tidak-ada').parent, '/');
+  assert.equal(pageInfo('/tidak-ada').title[0], 'Nyasar');
+  assert.equal(pageInfo('/').title[0], 'Beranda');
   assert.equal(pageInfo('/projects/').nested, false);
   assert.equal(pageInfo('/projectsx').parent, '/');
 });

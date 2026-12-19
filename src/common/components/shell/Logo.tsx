@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useLanguage } from '@/common/context/LanguageContext';
 import { clamp, isStill } from '@/motion/math';
 import { nextOrder } from '@/motion/shuffle';
 
@@ -44,6 +45,7 @@ export default function Logo() {
   const ref = useRef<HTMLAnchorElement>(null);
   const once = useRef<() => void>(() => {});
   const pathname = usePathname();
+  const { locale } = useLanguage();
 
   useEffect(() => {
     const g = ref.current!;
@@ -117,7 +119,7 @@ export default function Logo() {
   useEffect(() => once.current(), [pathname]);
 
   return (
-    <Link ref={ref} href="/" className="sh-logo" aria-label="Rizki Arbiansyah, beranda">
+    <Link ref={ref} href="/" className="sh-logo" aria-label={locale === 'id' ? 'Rizki Arbiansyah, beranda' : 'Rizki Arbiansyah, home'}>
       <i className="sh-s0" />
       <i className="sh-s1" />
       <i className="sh-s2" />

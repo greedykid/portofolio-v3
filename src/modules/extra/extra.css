@@ -62,3 +62,5 @@
   .ex-cols > div + div { margin-top: 44px; }
   .ex-find { flex: 1 1 100%; }
 }
+
+.ex-lang { margin-bottom: 18px; }

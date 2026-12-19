@@ -21,12 +21,12 @@ export async function ogImage({ title, text, note }: { title: string; text: stri
               <path d="M0 0L48 48H0Z" fill="#ffb60f" />
             </svg>
           </div>
-          <div style={{ color: '#73736c' }}>{note}</div>
+          <div style={{ color: '#6a6a63' }}>{note}</div>
         </div>
         <div style={{ display: 'flex', fontSize: long ? 92 : 132, lineHeight: 0.98, letterSpacing: long ? -4.5 : -7, maxWidth: 1060 }}>{title}</div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderTop: '2px solid #0f0f11', paddingTop: 22, fontSize: 26, lineHeight: 1.35 }}>
           <div style={{ display: 'flex', maxWidth: 700 }}>{text}</div>
-          <div style={{ color: '#73736c' }}>rizkiarbiansyah.vercel.app</div>
+          <div style={{ color: '#6a6a63' }}>rizkiarbiansyah.vercel.app</div>
         </div>
       </div>
     ),
