@@ -2,6 +2,7 @@
 
 import { useLanguage } from '@/common/context/LanguageContext';
 import type { Pair } from '@/common/constant/nav';
+import Go from '@/common/components/shell/Go';
 import Page from './Page';
 
 const PARTS: { mark: string; title: Pair; text: Pair }[] = [
@@ -89,9 +90,7 @@ export default function Behind() {
         ))}
       </ol>
       <p className="ex-end">
-        <a className="sh-go" href="https://github.com/greedykid/portofolio-v3">
-          {l ? 'See the code on GitHub' : 'Lihat kodenya di GitHub'}
-        </a>
+        <Go href="https://github.com/greedykid/portofolio-v3">{l ? 'See the code on GitHub' : 'Lihat kodenya di GitHub'}</Go>
       </p>
     </Page>
   );

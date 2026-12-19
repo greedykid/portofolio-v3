@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { PROFILE } from '@/common/constant/data';
 import { SOCIAL } from '@/common/constant/social';
 import { useLanguage } from '@/common/context/LanguageContext';
+import Go from '@/common/components/shell/Go';
 import Page from './Page';
 
 const SUPPORT = 'https://saweria.co/rizkiarbi';
@@ -66,9 +67,7 @@ export default function Links() {
               </a>
             </li>
           </ul>
-          <button
-            type="button"
-            className="sh-go"
+          <Go
             aria-haspopup="dialog"
             onClick={() => {
               setOpen(true);
@@ -76,7 +75,7 @@ export default function Links() {
             }}
           >
             {t('Tampilkan kode QR', 'Show the QR code')}
-          </button>
+          </Go>
         </div>
         <div>
           <h2 className="sh-lab">({t('Media sosial', 'Social')})</h2>
@@ -94,22 +93,20 @@ export default function Links() {
       </div>
       <dialog ref={dialog} className="ex-qr" aria-labelledby="ex-qr-title" onClose={() => setOpen(false)} onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}>
         <div>
-          <p className="ex-qr-top">
+          <div className="ex-qr-top">
             <span id="ex-qr-title">{t('Pindai untuk membuka halaman ini', 'Scan to open this page')}</span>
-            <button type="button" onClick={() => dialog.current!.close()}>
+            <Go small onClick={() => dialog.current!.close()}>
               {t('Tutup', 'Close')}
-            </button>
-          </p>
+            </Go>
+          </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {open && <img src={qr} width={300} height={300} alt={t('Kode QR halaman tautan', 'QR code for this page')} />}
-          <p className="ex-qr-go">
-            <button type="button" className="sh-go" onClick={copy}>
+          <div className="ex-qr-go">
+            <Go onClick={copy} state={copied === 'ok' ? 'ok' : undefined}>
               {copied === 'ok' ? t('Tersalin', 'Copied') : copied === 'fail' ? t('Gagal menyalin', 'Copy failed') : t('Salin alamat', 'Copy the address')}
-            </button>
-            <button type="button" className="sh-go" onClick={download}>
-              {t('Unduh gambar', 'Download it')}
-            </button>
-          </p>
+            </Go>
+            <Go onClick={download}>{t('Unduh gambar', 'Download it')}</Go>
+          </div>
         </div>
       </dialog>
     </Page>

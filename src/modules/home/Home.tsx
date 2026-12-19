@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useLanguage } from '@/common/context/LanguageContext';
 import Big from '@/common/components/shell/Big';
 import { focusPage } from '@/common/components/shell/focusPage';
+import Go from '@/common/components/shell/Go';
 import Split from '@/common/components/shell/Split';
 import Lanyard from './Lanyard';
 import Toys from './Toys';
@@ -45,12 +45,10 @@ export default function Home({ year }: { year: number }) {
           />
         </p>
         <div className="hm-links sh-fade">
-          <Link className="sh-go" href="/projects">
+          <Go main href="/projects">
             {t('Lihat karya', 'See my work')}
-          </Link>
-          <a className="sh-go" href="/cv-rizki-arbiansyah.pdf">
-            {t('Unduh CV', 'Download CV')}
-          </a>
+          </Go>
+          <Go href="/cv-rizki-arbiansyah.pdf">{t('Unduh CV', 'Download CV')}</Go>
         </div>
       </div>
       <div>

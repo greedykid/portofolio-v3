@@ -10,6 +10,7 @@ import {
   type SiteDailyStats,
 } from '@/common/libs/analytics';
 import { useLanguage } from '@/common/context/LanguageContext';
+import Go from '@/common/components/shell/Go';
 import Page from './Page';
 
 const SERIES = [
@@ -133,9 +134,7 @@ export default function Stats() {
             </p>
           )}
           <p>
-            <a className="sh-go" href="https://github.com/greedykid">
-              {t('Buka GitHub', 'Open GitHub')}
-            </a>
+            <Go href="https://github.com/greedykid">{t('Buka GitHub', 'Open GitHub')}</Go>
           </p>
         </section>
         {me && me.device !== 'Unknown' && (

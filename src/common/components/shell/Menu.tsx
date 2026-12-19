@@ -88,14 +88,13 @@ export default function Menu() {
         </div>
         <div style={{ '--i': 1 } as CSSProperties}>
           <h2>{t('Bahasa', 'Language')}</h2>
-          {(['id', 'en'] as Locale[]).map((v, i) => (
-            <span key={v}>
-              {i > 0 && ' / '}
-              <button type="button" aria-pressed={locale === v} aria-label={v === 'id' ? 'Bahasa Indonesia' : 'English'} onClick={() => setLocale(v)}>
+          <div className="sh-lang">
+            {(['id', 'en'] as Locale[]).map((v) => (
+              <button key={v} type="button" aria-pressed={locale === v} aria-label={v === 'id' ? 'Bahasa Indonesia' : 'English'} onClick={() => setLocale(v)}>
                 {v.toUpperCase()}
               </button>
-            </span>
-          ))}
+            ))}
+          </div>
         </div>
         <div style={{ '--i': 2 } as CSSProperties}>
           <h2>{t('Saya juga di', 'Find me on')}</h2>

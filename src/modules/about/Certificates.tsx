@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useLanguage } from '@/common/context/LanguageContext';
 import { CERTIFICATES } from '@/common/constant/certificates';
+import Go, { PrevNext } from '@/common/components/shell/Go';
 import { PAL, fitCanvas, hash, isStill, smooth } from '@/motion/math';
 
 const LOOK = [
@@ -148,9 +149,9 @@ export default function Certificates() {
             <span className="sh-mute">
               (0{at + 1} / 0{N})
             </span>
-            <button type="button" onClick={shut}>
+            <Go small onClick={shut}>
               {t('Tutup', 'Close')}
-            </button>
+            </Go>
           </div>
           <h2 ref={title} id="ab-cert-title" tabIndex={-1}>
             {c.title}
@@ -166,26 +167,19 @@ export default function Certificates() {
           <div className="ab-bt">
             {c.pdf ? (
               <>
-                <button className="sh-go" type="button" onClick={() => setSide(side ? 0 : 1)}>
+                <Go onClick={() => setSide(side ? 0 : 1)}>
                   {side ? t('Kembali ke sertifikatnya', 'Back to the certificate') : t('Lihat materi pelatihannya', 'See what it covered')}
-                </button>
-                <a className="sh-go" href={c.pdf} target="_blank" rel="noopener noreferrer">
+                </Go>
+                <Go href={c.pdf} target="_blank" rel="noopener noreferrer">
                   {t('Buka sertifikat asli (PDF)', 'Open the original (PDF)')}
-                </a>
+                </Go>
               </>
             ) : (
               <p className="sh-mute">
                 {t('Filenya belum saya unggah. Kalau perlu, minta saja lewat email.', 'I haven’t uploaded this file yet. If you need it, just email me.')}
               </p>
             )}
-            <div className="ab-nv">
-              <button type="button" onClick={() => go(at - 1)}>
-                {t('Sebelumnya', 'Previous')}
-              </button>
-              <button type="button" onClick={() => go(at + 1)}>
-                {t('Berikutnya', 'Next')}
-              </button>
-            </div>
+            <PrevNext prev={t('Sebelumnya', 'Previous')} next={t('Berikutnya', 'Next')} onPrev={() => go(at - 1)} onNext={() => go(at + 1)} />
           </div>
         </div>
       </dialog>
