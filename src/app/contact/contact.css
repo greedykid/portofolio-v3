@@ -4,13 +4,11 @@
 .ct-mail { font-size: clamp(24px, 3.75vw, 64px); letter-spacing: -.045em; line-height: 1.1; }
 .ct-links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 20px; }
 .ct-links a { display: inline-flex; align-items: center; min-height: 44px; }
-.ct-links a:not(.sh-go):hover { text-decoration: underline; text-underline-offset: 4px; }
-.ct-form { margin-top: 44px; max-width: 620px; }
-.ct-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 24px; }
-.ct-form .sh-go { margin-top: 24px; }
-.ct-note { min-height: 2.8em; margin-top: 8px; color: var(--mute); }
-.ct-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
-.ct-guest { margin-top: 8px; }
+.ct-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.ct-row { margin-top: 20px; }
+.ct-form { margin-top: 40px; }
+.ct-form .sh-form { margin-top: 12px; }
+.ct-guest { font-size: 17px; }
 @media (max-width: 820px) {
   .ct { padding-top: 108px; }
   .ct .sh-say, .ct-main { grid-column: 1 / -1; }

@@ -13,13 +13,13 @@
 @keyframes il-bl { 0%, 91%, 100% { transform: none; } 95% { transform: scaleY(.08); } }
 .pj-names { grid-column: 7 / -1; padding-left: 10px; }
 .pj-names li a { display: flex; align-items: baseline; flex-wrap: wrap; font-size: clamp(34px, 3.75vw, 64px); line-height: 1.06; letter-spacing: -.045em; color: #85857e; transition: color .2s, transform .45s var(--ease); }
-.pj-names i { width: .42em; height: .42em; margin: 0 0 0 -.42em; transform: scale(0) rotate(-120deg); transition: .45s var(--ease); align-self: center; }
+.pj-names li i { width: .42em; height: .42em; margin: 0 0 0 -.42em; transform: scale(0) rotate(-120deg); transition: .45s var(--ease); align-self: center; }
 .pj-names .pj-on { color: var(--ink); }
 .pj-names .pj-on i { transform: none; margin: 0 .24em 0 0; }
 .pj-names .pj-near { transform: translateX(7px); }
 .pj-names em { font-size: .4em; margin-left: .6em; opacity: 0; transform: translateX(-12px); transition: .35s; letter-spacing: 0; }
 .pj-names .pj-on em { opacity: 1; transform: none; }
-.pj-names .pj-open { margin-top: 52px; width: 47%; min-width: 210px; }
+.pj-names .pj-open { margin-top: 52px; width: 47%; min-width: max-content; }
 /* keluar: teks naik, gambar tetap untuk diteruskan ke halaman detail */
 .pj-out :is(.pj-say, .pj-names, .sh-meta) { opacity: 0; transform: translateY(-14px); transition: .3s cubic-bezier(.6, 0, .9, .4); animation: none; }
 

@@ -32,7 +32,8 @@ export default function LogoFill({ lit }: { lit: Lit }) {
       last = now;
       const { x, w: W, h: H } = fitCanvas(c);
       const { at, from: start } = want.current;
-      const snap = (v: number) => Math.round(v * 2) / 2;
+      const dpr = c.width / W || 1;
+      const snap = (v: number) => Math.round(v * dpr) / dpr;
       let busy = false;
       x.clearRect(0, 0, W, H);
       tiles.forEach((b, k) => {

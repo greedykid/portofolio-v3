@@ -1,10 +1,10 @@
 'use client';
 
 import { useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
-import Link from 'next/link';
 import { useLanguage } from '@/common/context/LanguageContext';
 import { GEAR } from '@/common/constant/setup';
 import { PAL, isStill } from '@/motion/math';
+import Go from '@/common/components/shell/Go';
 import Split from '@/common/components/shell/Split';
 
 const ALL = GEAR.flatMap((g) => g.items);
@@ -133,9 +133,9 @@ export default function Desk() {
               </ul>
             </section>
           ))}
-          <Link className="sh-go st-back" href="/about">
+          <Go className="st-back" href="/about">
             {l ? 'Back to About' : 'Kembali ke Tentang'}
-          </Link>
+          </Go>
         </div>
       </div>
     </section>

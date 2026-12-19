@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/common/context/LanguageContext';
 import { PROFILE, SOCIAL_MEDIA } from '@/common/constant/data';
 import Big from '@/common/components/shell/Big';
+import Go from '@/common/components/shell/Go';
 import Split from '@/common/components/shell/Split';
 import ContactForm from './ContactForm';
 
@@ -42,23 +43,24 @@ export default function Contact({ year }: { year: number }) {
           <a className="ct-mail" href={`mailto:${PROFILE.email}`}>
             <Split text={PROFILE.email} />
           </a>
-          <div className="ct-links sh-fade">
-            <button className="sh-go" type="button" onClick={copy} aria-live="polite">
+          <div className="sh-row ct-row sh-fade">
+            <Go onClick={copy} aria-live="polite" state={copied === 'ok' ? 'ok' : undefined}>
               {copied === 'ok' ? t('Sip, sudah disalin', 'Got it, copied') : copied === 'fail' ? t('Gagal menyalin', 'Copy failed') : t('Salin email', 'Copy email')}
-            </button>
+            </Go>
+            <Go href="/cv-rizki-arbiansyah.pdf">{t('Unduh CV', 'Download CV')}</Go>
           </div>
           <div className="ct-links sh-fade">
             <a href={SOCIAL_MEDIA.linkedin}>LinkedIn</a>
             <a href={SOCIAL_MEDIA.github}>GitHub</a>
             <a href={SOCIAL_MEDIA.instagram}>Instagram</a>
-            <a href="/cv-rizki-arbiansyah.pdf">{t('Unduh CV', 'Download CV')}</a>
           </div>
           <ContactForm />
-          <div className="ct-links ct-guest">
-            <Link className="sh-go" href="/guestbook">
-              {t('Cuma mau menyapa? Isi buku tamu', 'Just saying hi? Sign the guestbook')}
+          <p className="ct-guest">
+            {t('Cuma mau menyapa?', 'Just saying hi?')}{' '}
+            <Link className="sh-t" href="/guestbook">
+              {t('Isi buku tamu', 'Sign the guestbook')}
             </Link>
-          </div>
+          </p>
         </div>
       </div>
       <div>

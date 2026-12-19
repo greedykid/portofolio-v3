@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/common/context/LanguageContext';
 import type { ProjectCard } from '@/common/constant/projects';
+import Go from '@/common/components/shell/Go';
 import Split from '@/common/components/shell/Split';
 import { isStill } from '@/motion/math';
 import Art from './Art';
@@ -81,9 +82,9 @@ export default function ProjectList({ projects }: { projects: { id: string; card
               </li>
             ))}
           </ul>
-          <Link data-own className="sh-go sh-fade pj-open" href={`/projects/${id}`} onClick={(e) => open(e, id)}>
+          <Go main data-own className="sh-fade pj-open" href={`/projects/${id}`} onClick={(e) => open(e, id)}>
             {t('Baca ceritanya', 'Read the story')}
-          </Link>
+          </Go>
         </div>
       </div>
     </section>

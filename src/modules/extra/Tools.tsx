@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useLanguage } from '@/common/context/LanguageContext';
 import { TOOLS } from '@/common/constant/tools';
+import { Fill } from '@/common/components/shell/Go';
 import Page from './Page';
 
 const GROUPS = [
@@ -19,6 +20,7 @@ export default function Tools() {
   const en = locale !== 'id';
   const t = (id: string, eng: string) => (en ? eng : id);
   const [find, setFind] = useState('');
+  const box = useRef<HTMLInputElement>(null);
   const [group, setGroup] = useState('all');
 
   const list = useMemo(() => {
@@ -36,15 +38,39 @@ export default function Tools() {
       <div className="ex-bar">
         <div className="ex-tabs" role="group" aria-label={t('Kelompok', 'Group')}>
           {GROUPS.map(([id, a, b]) => (
-            <button key={id} type="button" aria-pressed={group === id} onClick={() => setGroup(id)}>
+            <button key={id} type="button" data-no-flicker="" aria-pressed={group === id} onClick={() => setGroup(id)}>
+              <Fill quiet={group === id} />
               {t(a, b)} <small>{id === 'all' ? TOOLS.length : TOOLS.filter((x) => x.category === id).length}</small>
             </button>
           ))}
         </div>
-        <div className="sh-field ex-find">
-          <label htmlFor="ex-find">{t('Cari', 'Search')}</label>
-          <input id="ex-find" type="search" value={find} onChange={(e) => setFind(e.target.value)} />
-        </div>
+        <label className="sh-f ex-find">
+          <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <circle cx="7.5" cy="7.5" r="5.5" />
+            <path d="m12 12 5 5" />
+          </svg>
+          <input
+            ref={box}
+            id="ex-find"
+            type="search"
+            aria-label={t('Cari alat', 'Search tools')}
+            placeholder={t('Cari alat, misalnya Laravel', 'Search, for example Laravel')}
+            value={find}
+            onChange={(e) => setFind(e.target.value)}
+          />
+          {find && (
+            <button
+              type="button"
+              className="sh-t"
+              onClick={() => {
+                setFind('');
+                box.current!.focus();
+              }}
+            >
+              {t('Hapus', 'Clear')}
+            </button>
+          )}
+        </label>
       </div>
       {en && <p className="sh-mute ex-lang">The descriptions below are in Indonesian.</p>}
       <p className="sr-only" role="status">

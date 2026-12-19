@@ -29,25 +29,26 @@ export default function GuestCard({ strap, name, message, tag, date, en, draft, 
         <div className="gb-card">
           <div className="gb-head">
             <i />
-            <span>{tag}</span>
+            <span>{tag ?? date}</span>
           </div>
           <h3>{name}</h3>
           <p>{message}</p>
-          <div className="gb-foot">
-            <span>{date}</span>
-            {onDelete && (
-              <button type="button" className="gb-del" onClick={() => (sure ? onDelete() : setSure(true))} onBlur={() => setSure(false)}>
-                {sure ? (en ? 'Delete it?' : 'Yakin hapus?') : en ? 'Delete' : 'Hapus'}
-              </button>
-            )}
-            {onLike && (
-              <button type="button" aria-pressed={!!liked} onClick={onLike} aria-label={`${en ? 'Like the message from' : 'Suka pesan dari'} ${name}, ${likes}`}>
-                <i />
-                {en ? 'Like' : 'Suka'}
-                {likes > 0 && <span>{likes}</span>}
-              </button>
-            )}
-          </div>
+          {(onLike || onDelete) && (
+            <div className="gb-foot">
+              {onDelete && (
+                <button type="button" className={sure ? 'gb-sure' : undefined} onClick={() => (sure ? onDelete() : setSure(true))} onBlur={() => setSure(false)}>
+                  {sure ? (en ? 'Delete it?' : 'Yakin hapus?') : en ? 'Delete' : 'Hapus'}
+                </button>
+              )}
+              {onLike && (
+                <button type="button" aria-pressed={!!liked} onClick={onLike} aria-label={`${en ? 'Like the message from' : 'Suka pesan dari'} ${name}, ${likes}`}>
+                  <i />
+                  {en ? 'Like' : 'Suka'}
+                  {likes > 0 && <span>{likes}</span>}
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </article>
