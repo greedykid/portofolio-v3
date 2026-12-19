@@ -90,12 +90,12 @@ export default function Shell({ children }: { children: ReactNode }) {
       <div className={`sh-root${open ? ' sh-open' : ''}`}>
         <Menu />
         <div ref={page} className="sh-page">
+          <canvas ref={canvas} className="sh-trail" aria-hidden="true" />
           <div ref={scroller} id="scroll" className="sh-scroll" tabIndex={-1}>
             <main className="sh-main">
               {children}
             </main>
           </div>
-          <canvas ref={canvas} className="sh-trail" aria-hidden="true" />
           <ScrollMarker scroller={scroller} />
           <Header />
         </div>

@@ -64,9 +64,9 @@
 
 **Interfaces:** Consumes `trail`, `Split`. Produces `createLanyard(opts)` dan `createToys(opts)`, keduanya punya `step(dt)` dan tidak menyentuh DOM.
 
-- [ ] Tes: tali diam dalam 6 detik; lima bentuk tidur dalam 10 detik, tidak menembus lantai, dan bentuk yang ditarik mengikuti titik pegang kurang dari 2 px.
-- [ ] Bangun, lalu tes browser: tarik, balik, lempar, tombol Escape, kartu tidak menutupi huruf besar, layar pembuka hanya sekali per sesi dan bisa dilewati.
-- [ ] Commit `feat: rebuild home with lanyard and falling shapes`.
+- [x] Tes: tali diam dalam 6 detik; lima bentuk tidur dalam 10 detik, tidak menembus lantai, dan bentuk yang ditarik mengikuti titik pegang kurang dari 2 px.
+- [x] Bangun, lalu tes browser: tarik, balik, lempar, tombol Escape, kartu tidak menutupi huruf besar, layar pembuka hanya sekali per sesi dan bisa dilewati.
+- [x] Commit `feat: rebuild home with lanyard and falling shapes`.
 
 ### Task 3: Proyek
 

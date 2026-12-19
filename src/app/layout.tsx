@@ -6,6 +6,9 @@ import { SITE, PROFILE, SOCIAL_MEDIA } from '@/common/constant/data';
 import './globals.css';
 import './shell.css';
 
+// tahan halaman sebelum digambar kalau pembuka akan diputar. Kalau skrip utama gagal dimuat, halaman tetap terbuka sendiri
+const INTRO = `try{var d=document.documentElement;if(location.pathname==='/'&&!sessionStorage.getItem('intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.intro='wait';setTimeout(function(){if(d.dataset.intro==='wait')delete d.dataset.intro},6000)}}catch(e){}`;
+
 const serif = Instrument_Serif({ weight: '400', style: 'italic', subsets: ['latin'], variable: '--font-serif' });
 
 export const metadata: Metadata = {
@@ -103,7 +106,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="id" className={`light ${serif.variable}`}>
+    <html lang="id" className={`light ${serif.variable}`} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
@@ -111,6 +114,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: INTRO }} />
         <LanguageProvider>
           <Shell>{children}</Shell>
         </LanguageProvider>
