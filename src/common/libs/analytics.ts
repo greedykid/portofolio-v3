@@ -1,13 +1,13 @@
 import {
   collection,
   doc,
-  FieldPath,
   onSnapshot,
   runTransaction,
   serverTimestamp,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/common/libs/firebase';
+import { addVisit, type DayStats } from '@/common/libs/visits';
 
 export interface GitHubStats {
   publicRepos: number;
@@ -120,47 +120,16 @@ export async function trackPageView(pathname: string): Promise<void> {
 
     await runTransaction(db, async (transaction) => {
       const snapshot = await transaction.get(statsRef);
-      const fields = [
-        new FieldPath('pages', path),
-        new FieldPath('browsers', environment.browser),
-        new FieldPath('devices', environment.device),
-        new FieldPath('operatingSystems', environment.os),
-      ];
-
-      if (!snapshot.exists()) {
-        transaction.set(statsRef, {
-          date: day,
-          pageviews: 1,
-          visitors: isNewVisitor ? 1 : 0,
-          sessions: isNewSession ? 1 : 0,
-          pages: { [path]: 1 },
-          browsers: { [environment.browser]: 1 },
-          devices: { [environment.device]: 1 },
-          operatingSystems: { [environment.os]: 1 },
-          updatedAt: serverTimestamp(),
-        });
-        return;
-      }
-
-      transaction.update(
-        statsRef,
-        'pageviews',
-        1,
-        'visitors',
-        isNewVisitor ? 1 : 0,
-        'sessions',
-        isNewSession ? 1 : 0,
-        fields[0],
-        1,
-        fields[1],
-        1,
-        fields[2],
-        1,
-        fields[3],
-        1,
-        'updatedAt',
-        serverTimestamp()
-      );
+      const next = addVisit(snapshot.exists() ? (snapshot.data() as Partial<DayStats>) : null, {
+        day,
+        path,
+        browser: environment.browser,
+        device: environment.device,
+        os: environment.os,
+        newVisitor: isNewVisitor,
+        newSession: isNewSession,
+      });
+      transaction.set(statsRef, { ...next, updatedAt: serverTimestamp() });
     });
 
     localStorage.setItem(VISITOR_DAY_KEY, day);
