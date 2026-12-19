@@ -1,14 +1,20 @@
 import type { Metadata } from 'next';
-import { ThemeProvider } from '@/common/context/ThemeContext';
+import { Instrument_Serif } from 'next/font/google';
 import { LanguageProvider } from '@/common/context/LanguageContext';
-import Layout from '@/common/components/layouts';
+import Shell from '@/common/components/shell/Shell';
 import { SITE, PROFILE, SOCIAL_MEDIA } from '@/common/constant/data';
 import './globals.css';
+import './shell.css';
+
+// tahan halaman sebelum digambar kalau pembuka akan diputar. Kalau skrip utama gagal dimuat, halaman tetap terbuka sendiri
+const INTRO = `try{var d=document.documentElement;if(location.pathname==='/'&&!sessionStorage.getItem('intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){d.dataset.intro='wait';setTimeout(function(){if(d.dataset.intro==='wait')delete d.dataset.intro},6000)}}catch(e){}`;
+
+const serif = Instrument_Serif({ weight: '400', style: 'italic', subsets: ['latin'], variable: '--font-serif' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.title}: ${PROFILE.name}`,
+    default: SITE.title,
     template: `%s | ${PROFILE.name}`,
   },
   description: SITE.description,
@@ -52,19 +58,17 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'id_ID',
     alternateLocale: ['en_US'],
-    url: SITE.url,
-    title: SITE.title,
-    description: SITE.description,
+    // judul dan keterangannya mengikuti tiap halaman
+    url: './',
     siteName: SITE.name,
   },
   twitter: {
     card: 'summary_large_image',
-    title: SITE.title,
-    description: SITE.description,
     creator: '@rizkiarbi',
   },
+  // relatif terhadap alamat tiap halaman, supaya tidak semua halaman mengaku sebagai beranda
   alternates: {
-    canonical: SITE.url,
+    canonical: './',
   },
 };
 
@@ -100,7 +104,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="id" className={serif.variable} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
@@ -108,11 +112,10 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <ThemeProvider>
-          <LanguageProvider>
-            <Layout>{children}</Layout>
-          </LanguageProvider>
-        </ThemeProvider>
+        <script dangerouslySetInnerHTML={{ __html: INTRO }} />
+        <LanguageProvider>
+          <Shell>{children}</Shell>
+        </LanguageProvider>
       </body>
     </html>
   );

@@ -1,13 +1,13 @@
 import {
   collection,
   doc,
-  FieldPath,
   onSnapshot,
   runTransaction,
   serverTimestamp,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/common/libs/firebase';
+import { addVisit, dayKey, inOrder, readAgent, type DayStats } from '@/common/libs/visits';
 
 export interface GitHubStats {
   publicRepos: number;
@@ -49,29 +49,8 @@ export function detectClientEnvironment(): ClientEnvironment {
     return { browser: 'Unknown', os: 'Unknown', device: 'Unknown', timezone: 'Unknown', screen: 'Unknown' };
   }
 
-  const ua = navigator.userAgent;
-  let browser = 'Other browser';
-  if (/edg/i.test(ua)) browser = 'Edge';
-  else if (/firefox|fxios/i.test(ua)) browser = 'Firefox';
-  else if (/safari/i.test(ua) && !/chrome/i.test(ua)) browser = 'Safari';
-  else if (/opr\//i.test(ua)) browser = 'Opera';
-  else if (/chrome|crios/i.test(ua)) browser = 'Chrome';
-
-  let os = 'Other OS';
-  if (/windows nt/i.test(ua)) os = 'Windows';
-  else if (/macintosh|mac os x/i.test(ua)) os = 'macOS';
-  else if (/android/i.test(ua)) os = 'Android';
-  else if (/iphone|ipad|ipod/i.test(ua)) os = 'iOS';
-  else if (/linux/i.test(ua)) os = 'Linux';
-
-  let device = 'Desktop';
-  if (/tablet|ipad/i.test(ua)) device = 'Tablet';
-  else if (/mobile/i.test(ua)) device = 'Mobile';
-
   return {
-    browser,
-    os,
-    device,
+    ...readAgent(navigator.userAgent, navigator.maxTouchPoints),
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown',
     screen: `${window.screen.width}x${window.screen.height}`,
   };
@@ -91,13 +70,12 @@ function getStorageId(storage: Storage, key: string): string {
   return value;
 }
 
-function getDayKey(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
 function isFirstVisitToday(storage: Storage, key: string, day: string): boolean {
   return storage.getItem(key) !== day;
 }
+
+// penanda pengunjung baru disimpan setelah catatannya masuk, jadi catatan berikutnya harus menunggu
+const queue = inOrder();
 
 export async function trackPageView(pathname: string): Promise<void> {
   if (!isFirebaseConfigured || typeof window === 'undefined') return;
@@ -112,59 +90,30 @@ export async function trackPageView(pathname: string): Promise<void> {
     }
     sessionStorage.setItem(LAST_VIEW_KEY, `${path}|${now}`);
 
-    const day = getDayKey();
-    const isNewVisitor = isFirstVisitToday(localStorage, VISITOR_DAY_KEY, day);
-    const isNewSession = isFirstVisitToday(sessionStorage, SESSION_DAY_KEY, day);
-    const environment = detectClientEnvironment();
-    const statsRef = doc(db, 'site_stats', day);
+    await queue(async () => {
+      const day = dayKey();
+      const isNewVisitor = isFirstVisitToday(localStorage, VISITOR_DAY_KEY, day);
+      const isNewSession = isFirstVisitToday(sessionStorage, SESSION_DAY_KEY, day);
+      const environment = detectClientEnvironment();
+      const statsRef = doc(db, 'site_stats', day);
 
-    await runTransaction(db, async (transaction) => {
-      const snapshot = await transaction.get(statsRef);
-      const fields = [
-        new FieldPath('pages', path),
-        new FieldPath('browsers', environment.browser),
-        new FieldPath('devices', environment.device),
-        new FieldPath('operatingSystems', environment.os),
-      ];
-
-      if (!snapshot.exists()) {
-        transaction.set(statsRef, {
-          date: day,
-          pageviews: 1,
-          visitors: isNewVisitor ? 1 : 0,
-          sessions: isNewSession ? 1 : 0,
-          pages: { [path]: 1 },
-          browsers: { [environment.browser]: 1 },
-          devices: { [environment.device]: 1 },
-          operatingSystems: { [environment.os]: 1 },
-          updatedAt: serverTimestamp(),
+      await runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(statsRef);
+        const next = addVisit(snapshot.exists() ? (snapshot.data() as Partial<DayStats>) : null, {
+          day,
+          path,
+          browser: environment.browser,
+          device: environment.device,
+          os: environment.os,
+          newVisitor: isNewVisitor,
+          newSession: isNewSession,
         });
-        return;
-      }
+        transaction.set(statsRef, { ...next, updatedAt: serverTimestamp() });
+      });
 
-      transaction.update(
-        statsRef,
-        'pageviews',
-        1,
-        'visitors',
-        isNewVisitor ? 1 : 0,
-        'sessions',
-        isNewSession ? 1 : 0,
-        fields[0],
-        1,
-        fields[1],
-        1,
-        fields[2],
-        1,
-        fields[3],
-        1,
-        'updatedAt',
-        serverTimestamp()
-      );
+      localStorage.setItem(VISITOR_DAY_KEY, day);
+      sessionStorage.setItem(SESSION_DAY_KEY, day);
     });
-
-    localStorage.setItem(VISITOR_DAY_KEY, day);
-    sessionStorage.setItem(SESSION_DAY_KEY, day);
   } catch {
     // Analytics failures must never block navigation.
   }
@@ -217,13 +166,17 @@ function normalizeStats(id: string, value: Record<string, unknown>): SiteDailySt
 
 export function subscribeToSiteStats(onData: (rows: SiteDailyStats[]) => void, onError: () => void): Unsubscribe {
   if (!isFirebaseConfigured) {
-    onData([]);
+    onError();
     return () => undefined;
   }
 
   return onSnapshot(
     collection(db, 'site_stats'),
-    (snapshot) => onData(snapshot.docs.map((item) => normalizeStats(item.id, item.data())).sort((a, b) => a.date.localeCompare(b.date))),
+    (snapshot) => {
+      // kosong dari cache berarti servernya belum terjangkau, bukan belum ada kunjungan
+      if (snapshot.empty && snapshot.metadata.fromCache) return onError();
+      onData(snapshot.docs.map((item) => normalizeStats(item.id, item.data())).sort((a, b) => a.date.localeCompare(b.date)));
+    },
     onError
   );
 }

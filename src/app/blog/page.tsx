@@ -1,13 +1,13 @@
-import BlogListClient from '@/app/blog/BlogListClient';
+import type { Metadata } from 'next';
 import { getAllPosts } from '@/common/libs/blog';
+import PostList from '@/modules/blog/PostList';
+import './blog.css';
 
-export const metadata = {
-  title: 'Blog',
-  description: 'Artikel dan catatan teknis seputar web development, IT support, dan networking.',
+export const metadata: Metadata = {
+  title: 'Tulisan',
+  description: 'Catatan belajar Rizki Arbiansyah soal Laravel, MySQL, jaringan, dan IT support.',
 };
 
 export default async function BlogPage() {
-  const posts = await getAllPosts();
-
-  return <BlogListClient posts={posts} />;
+  return <PostList posts={await getAllPosts()} />;
 }
