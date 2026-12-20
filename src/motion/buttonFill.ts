@@ -48,7 +48,7 @@ export function createButtonFill(el: HTMLElement, canvas: HTMLCanvasElement, mai
     run();
   };
   const on = (e?: PointerEvent) => {
-    if (el.dataset.state || el.getAttribute('aria-pressed') === 'true') return;
+    if (el.dataset.state || el.matches(':disabled') || el.getAttribute('aria-pressed') === 'true') return;
     to = 1;
     if (main) {
       let k = lastColor;

@@ -43,7 +43,7 @@ export default function Go({ main, full, small, state, before, after, children, 
   };
   const inner = (
     <>
-      <Fill main={main} quiet={!!state} />
+      <Fill main={main} quiet={!!state || !!(rest as { disabled?: boolean }).disabled} />
       {before}
       <span>{children}</span>
       {after ?? (before && small ? null : <i />)}
@@ -68,7 +68,7 @@ export default function Go({ main, full, small, state, before, after, children, 
 }
 
 /** Dua tombol menyatu untuk maju dan mundur. */
-export function PrevNext({ prev, next, onPrev, onNext }: { prev: string; next: string; onPrev: () => void; onNext: () => void }) {
+export function PrevNext({ prev, next, onPrev, onNext, first = false, last = false }: { prev: string; next: string; onPrev: () => void; onNext: () => void; first?: boolean; last?: boolean }) {
   const arrow = (d: string) => (
     <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
       <path d={d} />
@@ -76,10 +76,10 @@ export function PrevNext({ prev, next, onPrev, onNext }: { prev: string; next: s
   );
   return (
     <div className="sh-pair">
-      <Go small onClick={onPrev} before={arrow('M16 9H3m5-5L3 9l5 5')}>
+      <Go small onClick={onPrev} disabled={first} before={arrow('M16 9H3m5-5L3 9l5 5')}>
         {prev}
       </Go>
-      <Go small onClick={onNext} after={arrow('M2 9h13m-5-5 5 5-5 5')}>
+      <Go small onClick={onNext} disabled={last} after={arrow('M2 9h13m-5-5 5 5-5 5')}>
         {next}
       </Go>
     </div>

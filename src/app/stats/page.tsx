@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Stats from '@/modules/extra/Stats';
 import '@/modules/extra/extra.css';
+import '@/modules/extra/stats.css';
 
 export const metadata: Metadata = {
   title: 'Statistik',

@@ -8,14 +8,13 @@ import {
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/common/libs/firebase';
 import { addVisit, dayKey, inOrder, readAgent, type DayStats } from '@/common/libs/visits';
+import { isRepo } from '@/common/libs/statsView';
 
-export interface GitHubStats {
-  publicRepos: number;
-  followers: number;
-  following: number;
-  createdAt: string;
-  avatarUrl: string;
-  bio: string;
+export interface Repo {
+  name: string;
+  language: string;
+  /** tanggal terakhir diperbarui menurut WIB */
+  date: string;
 }
 
 export interface ClientEnvironment {
@@ -119,23 +118,17 @@ export async function trackPageView(pathname: string): Promise<void> {
   }
 }
 
-export async function fetchLiveGitHubStats(username = 'greedykid'): Promise<GitHubStats | null> {
+/** Repositori publik buatan sendiri, yang terbaru diperbarui lebih dulu. Null kalau GitHub tidak bisa dihubungi. */
+export async function fetchRepos(username = 'greedykid'): Promise<Repo[] | null> {
   try {
-    const res = await fetch(`https://api.github.com/users/${username}`, {
+    const res = await fetch(`https://api.github.com/users/${username}/repos?per_page=100&sort=pushed`, {
       headers: { Accept: 'application/vnd.github+json' },
-      cache: 'no-store',
     });
     if (!res.ok) return null;
-    const data = await res.json();
-    if (typeof data.public_repos !== 'number' || typeof data.followers !== 'number' || typeof data.following !== 'number' || typeof data.created_at !== 'string') return null;
-    return {
-      publicRepos: data.public_repos,
-      followers: data.followers,
-      following: data.following,
-      createdAt: data.created_at,
-      avatarUrl: typeof data.avatar_url === 'string' ? data.avatar_url : '',
-      bio: typeof data.bio === 'string' ? data.bio : '',
-    };
+    const data: unknown = await res.json();
+    if (!Array.isArray(data)) return null;
+    const repos = data.filter(isRepo).map((r) => ({ name: r.name, language: r.language ?? '', date: dayKey(new Date(r.pushed_at)) }));
+    return repos.length ? repos : null;
   } catch {
     return null;
   }
