@@ -158,6 +158,8 @@ body { background: #0e0e0e; color: var(--ink); font-size: 15px; line-height: 1.4
 .sh-go i { width: 9px; height: 9px; flex: none; background: currentColor; transition: transform .45s var(--ease), border-radius .35s; }
 .sh-go svg { width: 18px; height: 18px; flex: none; }
 .sh-go:active { transform: translateY(2px); }
+.sh-go:disabled { cursor: default; color: var(--mute); }
+.sh-go:disabled > :not(canvas) { opacity: .6; }
 .sh-go-main { min-height: 60px; padding: 8px 22px; gap: 44px; background: var(--ink); color: var(--paper); font-size: 19px; letter-spacing: -.02em; }
 .sh-go span { white-space: nowrap; }
 @media (max-width: 560px) { .sh-go span { white-space: normal; } .sh-go-main { gap: 20px; font-size: 18px; } .sh-go-main:not(.sh-go-full) { padding-inline: 18px; } }
