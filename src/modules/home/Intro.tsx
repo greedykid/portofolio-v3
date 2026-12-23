@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '@/common/context/LanguageContext';
 import { PAL, clamp, fitCanvas, hash } from '@/motion/math';
+import { STRAP, drawHook, drawStrap } from './strap';
 
 const PRINT = 1350;
 const HOOK = 1900;
@@ -30,7 +31,7 @@ export default function Intro({ onReveal, onDone }: { onReveal: () => void; onDo
     const page = document.querySelector<HTMLElement>('.sh-page')!;
     const pack = q<HTMLElement>('.hm-pk');
     const slot = q<HTMLElement>('.hm-pc');
-    const strap = q<SVGElement>('.hm-ls');
+    const strap = q<HTMLCanvasElement>('.hm-ls');
     const glow = q<HTMLCanvasElement>('.hm-lc');
     const num = q<HTMLElement>('.hm-lp');
     const logo = [...el.querySelectorAll<HTMLElement>('.hm-lg i')];
@@ -40,6 +41,20 @@ export default function Intro({ onReveal, onDone }: { onReveal: () => void; onDo
     const cover = document.createElement('canvas');
     cover.className = 'hm-cv';
     face.querySelector('.hm-ins')!.append(cover);
+
+    // tali yang sama dengan di beranda, digambar sekali lalu digeser
+    const hang = () => {
+      const { x, w, h } = fitCanvas(strap);
+      const y = h - 50;
+      const line = (side: number) =>
+        Array.from({ length: 41 }, (_, i) => ({ x: w / 2 + side * STRAP * 1.08 * (i / 40) ** 1.3, y: y - (y * i) / 40 }));
+      x.clearRect(0, 0, w, h);
+      drawStrap(x, line(-1), line(1), { x: w / 2, y, angle: 0, scale: 1 }, getComputedStyle(document.body).fontFamily);
+      x.translate(w / 2, y);
+      drawHook(x);
+    };
+    hang();
+    document.fonts.ready.then(hang);
 
     let t0 = 0;
     let t = 0;
@@ -180,19 +195,8 @@ export default function Intro({ onReveal, onDone }: { onReveal: () => void; onDo
         <i className="sh-s3" />
       </div>
       <div className="hm-pk">
-        <svg className="hm-ls" viewBox="-60 -760 120 800" width="120" height="800">
-          <path d="M22-760H54L15-28H-10Z" fill="#0b27bd" />
-          <path d="M27-760-6-28M49-760 11-28" stroke="#5069e0" strokeWidth="1.4" strokeDasharray="4 3" />
-          <path d="M-54-760H-22L12-28H-16Z" fill="#1236ff" />
-          <path d="M-49-760-12-28M-27-760 8-28" stroke="#9db0ff" strokeWidth="1.4" strokeDasharray="4 3" />
-          <rect x="-19" y="-32" width="38" height="18" rx="3" fill="#1c1c20" />
-          <path d="M-13-27H13" stroke="#ffffff40" />
-          <rect x="-4" y="-14" width="8" height="9" fill="#b3b8c1" />
-          <path d="M-3-2C-13 3-12 21 0 22 11 21 12 9 6 4" fill="none" stroke="#5f646e" strokeWidth="6.4" strokeLinecap="round" />
-          <path d="M-3-2C-13 3-12 21 0 22 11 21 12 9 6 4" fill="none" stroke="#d5d8de" strokeWidth="5" strokeLinecap="round" />
-          <circle cy="-4" r="6" fill="#d5d8de" stroke="#5f646e" strokeWidth=".7" />
-        </svg>
         <div className="hm-pc" />
+        <canvas className="hm-ls" />
       </div>
       <p>{locale === 'id' ? '(Sebentar, kartunya lagi dicetak)' : '(One moment, printing the card)'}</p>
       <p className="hm-lp">000</p>

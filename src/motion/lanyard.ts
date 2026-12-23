@@ -65,7 +65,7 @@ export function createLanyard() {
     y: small() ? (big() ? 110 : Math.min(H * 0.165, 150)) : H * (W >= 1200 ? (H < 800 ? 0.115 : 0.14) : 0.17),
   });
   const slack = () => (rest().y + 30) / SEGMENTS;
-  const hang = () => CARD.h * scale * 0.5 + 22 * scale;
+  const hang = () => CARD.h * scale * 0.5 + 27 * scale;
 
   return {
     rope,
